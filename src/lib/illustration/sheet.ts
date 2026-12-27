@@ -5,8 +5,9 @@ export const INK = "#2e2b27";
 export const INK_2 = "#5a544b";
 const INK_3 = "#8a8378";
 export const SIENNA = "#a8683f";
+export const RUST = "#8e5530";
 
-type Tone = "strong" | "main" | "thin" | "hair" | "guide" | "sienna";
+type Tone = "strong" | "main" | "thin" | "hair" | "guide" | "rust";
 type Wash = "wash" | "wash-fine" | "wash-far";
 type Pass = { color: string; width: number; opacity: number };
 type Stroke = { pass: Pass; d: string; length: number };
@@ -36,9 +37,9 @@ const TONES: Record<Tone, Pass[]> = {
     ],
     hair: [{ color: INK_2, width: 0.5, opacity: 0.55 }],
     guide: [{ color: INK_3, width: 0.7, opacity: 0.75 }],
-    sienna: [
-        { color: SIENNA, width: 1.1, opacity: 0.95 },
-        { color: SIENNA, width: 0.7, opacity: 0.5 },
+    rust: [
+        { color: RUST, width: 1.7, opacity: 0.95 },
+        { color: RUST, width: 0.8, opacity: 0.5 },
     ],
 };
 
@@ -54,14 +55,25 @@ function seededRandom(seed: number) {
     };
 }
 
+const joined = (values: number[]) =>
+    values
+        .map(value => String(value / 10))
+        .join(" ")
+        .replaceAll(" -", "-");
+
 function smooth(points: Point[]) {
-    let d = `M${points[0].map(fixed).join(" ")}`;
-    if (points.length === 2) return `${d}L${points[1].map(fixed).join(" ")}`;
-    for (let i = 1; i < points.length - 1; i++) {
-        const [x, y] = points[i];
-        const [nextX, nextY] = points[i + 1];
-        const end: Point = i === points.length - 2 ? [nextX, nextY] : [(x + nextX) / 2, (y + nextY) / 2];
-        d += `Q${[x, y, ...end].map(fixed).join(" ")}`;
+    const rounded = points.map(([x, y]) => [Math.round(x * 10), Math.round(y * 10)]);
+    let [lastX, lastY] = rounded[0];
+    let d = `M${joined([lastX, lastY])}`;
+    if (points.length === 2) return `${d}l${joined([rounded[1][0] - lastX, rounded[1][1] - lastY])}`;
+    for (let i = 1; i < rounded.length - 1; i++) {
+        const [x, y] = rounded[i];
+        const [nextX, nextY] = rounded[i + 1];
+        const isLast = i === rounded.length - 2;
+        const endX = isLast ? nextX : Math.round((x + nextX) / 2);
+        const endY = isLast ? nextY : Math.round((y + nextY) / 2);
+        d += `q${joined([x - lastX, y - lastY, endX - lastX, endY - lastY])}`;
+        [lastX, lastY] = [endX, endY];
     }
     return d;
 }
@@ -134,15 +146,12 @@ export function createSheet(seed: number) {
         );
     };
 
-    const limb = (points: Point[], color: string, width: number) =>
-        current.fills.push(
-            `<path d="M${points.map(point => point.map(fixed).join(" ")).join("L")}" stroke="${color}" stroke-width="${width.toFixed(2)}" stroke-linejoin="round" opacity=".88"/>`,
-        );
+    const mark = (markup: string) => current.fills.push(markup);
 
     const wash = (d: string, color: string, opacity: number, filter: Wash = "wash") =>
         current.washes.push(`<path d="${d}" fill="${color}" opacity="${opacity}" filter="url(#${filter})"/>`);
 
-    return { random, between, groups, group, tick, curve, line, fill, dot, limb, wash };
+    return { random, between, groups, group, tick, curve, line, fill, dot, mark, wash };
 }
 
 export const path = (strings: TemplateStringsArray, ...values: number[]) =>

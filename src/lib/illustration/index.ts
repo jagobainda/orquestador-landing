@@ -1,5 +1,6 @@
 import { drawBridge } from "./bridge.ts";
 import { compositions, type CompositionName } from "./compositions.ts";
+import { figureDefinitions } from "./figures.ts";
 import { drawLandscape } from "./landscape.ts";
 import { type Group, PAPER, path } from "./sheet.ts";
 import { createSite, type Site } from "./site.ts";
@@ -57,13 +58,13 @@ function renderStrokes(group: Group, unit: number) {
         .join("");
 }
 
-function renderGroup(group: Group, { unit, piers, tram }: Site) {
+function renderGroup(group: Group, { unit, banks, tram }: Site) {
     const span = group.end - group.start;
     const fade = `${clip(group.start + span * 0.3)} ${clip(group.start + span * 0.65)}`;
     const fills = group.fills.length ? `<g data-fade="${fade}">${group.fills.join("")}</g>` : "";
     const travel =
         group.name === "tram"
-            ? ` data-travel="${TRAM_CROSSING.start} ${TRAM_CROSSING.end} ${clip(piers[0] + 26 * unit - tram)}"`
+            ? ` data-travel="${TRAM_CROSSING.start} ${TRAM_CROSSING.end} ${clip(banks[0] + 26 * unit - tram.x)}"`
             : "";
     return `<g data-part="${group.name}"${travel}>${fills}${renderStrokes(group, unit)}</g>`;
 }
@@ -98,41 +99,33 @@ function landscapeLayer(groups: Group[], site: Site): Layer {
     };
 }
 
-function washLayers(groups: Group[], site: Site): Layer[] {
-    const { piers, unit: u, deck, height, mast, truss } = site;
-    const parts = [
-        { name: "span0", from: ["span0"], rise: 0 },
-        { name: "span1", from: ["span1"], rise: 0 },
-        { name: "span2", from: ["span2"], rise: truss.height },
-        { name: "span3", from: ["mast", "span3"], rise: mast.height },
-    ];
-    return parts.map(({ name, from, rise }, i) => {
-        const { start, end } = groups.find(group => group.name === name)!;
-        const x = Math.round(piers[i] - 40 * u);
-        const y = Math.round(deck - rise - 20 * u);
+function washLayers(groups: Group[], { joints, unit: u, deck, height }: Site): Layer[] {
+    return joints.slice(0, -1).map((joint, part) => {
+        const name = `span${part}`;
+        const tiers = groups.filter(group => group.name.startsWith(name));
+        const [start, end] = [tiers[0].start, tiers.at(-1)!.end];
+        const x = Math.round(joint - 48 * u);
+        const y = Math.round(deck - 20 * u);
         return {
             name,
-            box: { x, y, width: Math.round(piers[i + 1] + 48 * u) - x, height: height - y },
+            box: { x, y, width: Math.round(joints[part + 1] + 48 * u) - x, height: height - y },
             start: clip(start + (end - start) * 0.45),
-            end,
-            markup: groups
-                .filter(group => from.includes(group.name))
-                .flatMap(group => group.washes)
-                .join(""),
+            end: clip(end),
+            markup: tiers.flatMap(({ washes }) => washes).join(""),
         };
     });
 }
 
 export function drawScene(name: CompositionName, parts?: string[]) {
-    const site = createSite(compositions[name]);
+    const site = createSite(name);
     drawLandscape(site);
     const landscapeGroups = [...site.groups];
     const landscapeLines = landscapeGroups.filter(group => LANDSCAPE_LINES.includes(group.name));
     drawBridge(site);
     const bridgeGroups = site.groups.slice(landscapeGroups.length);
-    const shown = parts ? bridgeGroups.filter(group => parts.includes(group.name)) : bridgeGroups;
+    const shown = parts ? bridgeGroups.filter(({ name }) => parts.includes(name.replace(/tier\d$/, ""))) : bridgeGroups;
     const { width, height, unit } = site;
-    const ground = renderFog(`fog-${name}`, site, height - 96 * unit, 136, [
+    const ground = renderFog(`fog-${name}`, site, height - 52 * unit, 92, [
         [0, 0],
         [0.53, 0.55],
         [0.94, 1],
@@ -145,6 +138,6 @@ export function drawScene(name: CompositionName, parts?: string[]) {
             site,
         ),
         washes: washLayers(bridgeGroups, site).filter(layer => !parts || parts.includes(layer.name)),
-        lines: `<g fill="none" stroke-linecap="round">${[...landscapeLines, ...shown].map(group => renderGroup(group, site)).join("")}</g>${ground}`,
+        lines: `${figureDefinitions(name)}<g fill="none" stroke-linecap="round">${[...landscapeLines, ...shown].map(group => renderGroup(group, site)).join("")}</g>${ground}`,
     };
 }

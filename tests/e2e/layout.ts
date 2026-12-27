@@ -14,7 +14,7 @@ export function auditLayout(page: Page) {
     return page.evaluate(() => {
         const TOLERANCE = 1;
         const EMPTY_FONT_BOX = 0.15;
-        const BLEEDING_PARTS = ["ground", "rocks", "plan", "mast"];
+        const BLEEDING_PARTS = ["ground", "rocks", "plan", "track"];
 
         const root = document.documentElement;
         const place = ({ x, y, width, height }: DOMRect, inset = 0) =>

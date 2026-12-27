@@ -1,5 +1,5 @@
 import type { Point } from "./compositions.ts";
-import { path } from "./sheet.ts";
+import { path, RUST } from "./sheet.ts";
 import type { Site } from "./site.ts";
 
 function drawPine(site: Site, x: number, base: number, height: number, near: boolean) {
@@ -28,7 +28,7 @@ function drawPine(site: Site, x: number, base: number, height: number, near: boo
 }
 
 function drawFarForest(site: Site) {
-    const { width, bleed, deck, unit: u, piers, between, wash, group } = site;
+    const { width, bleed, deck, unit: u, banks, between, wash, group } = site;
     const left = -bleed;
     const right = width + bleed;
     group("far", -1, -0.5);
@@ -45,8 +45,8 @@ function drawFarForest(site: Site) {
         }
         wash(d + path`L${right} ${deck + 90 * u}Z`, color, opacity, "wash-far");
     });
-    const center = (piers[0] + piers[4]) / 2;
-    const half = (piers[4] - piers[0]) / 2;
+    const center = (banks[0] + banks[1]) / 2;
+    const half = (banks[1] - banks[0]) / 2;
     const pines = Math.round((width + bleed) / (30 * u));
     for (let i = 0; i < pines; i++) {
         const x = between(left, right);
@@ -93,7 +93,7 @@ function drawGround(site: Site) {
     );
     wash(
         layer(2, x => 20 + Math.sin(x / 31) * 8),
-        "#8e5530",
+        RUST,
         0.42,
     );
     group("ground", 0, 0.9, 8);

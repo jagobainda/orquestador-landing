@@ -1,5 +1,7 @@
-import type { Composition, Point } from "./compositions.ts";
+import { compositions, type Composition, type CompositionName, type Point } from "./compositions.ts";
 import { createSheet } from "./sheet.ts";
+
+const PARTS = 4;
 
 function smoothProfile(points: Point[]) {
     const steps = points.slice(1).map(([x, y], i) => {
@@ -29,8 +31,16 @@ function smoothProfile(points: Point[]) {
     };
 }
 
-export function createSite(composition: Composition) {
-    return { ...composition, ...createSheet(composition.seed), groundAt: smoothProfile(composition.ground) };
+export function createSite(name: CompositionName) {
+    const composition: Composition = compositions[name];
+    const [left, right] = composition.banks;
+    return {
+        name,
+        ...composition,
+        ...createSheet(composition.seed),
+        joints: Array.from({ length: PARTS + 1 }, (_, i) => left + ((right - left) * i) / PARTS),
+        groundAt: smoothProfile(composition.ground),
+    };
 }
 
 export type Site = ReturnType<typeof createSite>;

@@ -69,10 +69,11 @@ function socialDocument(mark: string, tooth: string) {
 <style>
 * { box-sizing: border-box; margin: 0 }
 body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: ${PAPER}; color: ${INK} }
-.art { position: absolute; bottom: -30px; width: 1200px; aspect-ratio: ${width} / ${height} }
+.art { position: absolute; bottom: -14px; width: 1200px; aspect-ratio: ${width} / ${height} }
 svg { position: absolute; width: 100%; height: 100%; overflow: visible }
 [data-part^="leader"] { display: none }
 .tooth { position: absolute; inset: 0; background: url(${tooth}) }
+b:nth-of-type(3) { margin-left: -8px }
 b { position: absolute; translate: -50% -100%; font: 400 26px/1.2 "Architects Daughter"; text-shadow: 0 0 5px ${PAPER}, 0 0 9px ${PAPER} }
 header { position: absolute; top: 34px; left: 56px; display: flex; gap: .4em; align-items: center; font: 400 40px/1 "Cormorant Garamond"; letter-spacing: .01em }
 header img { width: 1em }

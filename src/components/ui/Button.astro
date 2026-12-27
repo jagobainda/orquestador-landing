@@ -1,4 +1,5 @@
 ---
+import { linkTo } from "../../lib/links";
 import HandUnderline from "./HandUnderline.astro";
 
 interface Props {
@@ -10,7 +11,7 @@ const { href, variant } = Astro.props;
 ---
 
 <a
-    href={href}
+    {...linkTo(href)}
     class:list={[
         "relative rounded-xs px-[2em] py-[1.4em] font-mono text-action leading-none tracking-[0.14em] whitespace-nowrap uppercase",
         "transition duration-150 ease-out active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-100",

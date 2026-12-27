@@ -29,6 +29,9 @@ const LARGE_TEXT_SIZES = [
 ];
 
 const NARROW = 600;
+const reviewNotes = Object.values(home.notes)
+    .flat()
+    .filter(({ kind }) => kind === "review");
 const plain = (html: string) => html.replace(/<[^>]+>/g, "");
 
 const pages = [
@@ -65,6 +68,26 @@ async function expectCleanLayout(page: Page, texts: unknown[]) {
     expect(layout.texts).toEqual(expect.arrayContaining(texts));
     expect(layout.overflow.x).toBe(0);
     return layout.overflow.y;
+}
+
+for (const [width, height] of SINGLE_VIEW_SIZES) {
+    test(`every part has its reviewer and one note explains them in ${width}×${height}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await openAtRest(page, "/");
+        const scene = page.locator("[data-scene]:visible");
+        const people = scene.locator("[data-part^=review] use");
+        await expect(people).toHaveCount(4);
+        for (const [part, person] of (await people.all()).entries()) {
+            await expect(person).toBeInViewport({ ratio: 1 });
+            const { x, width } = (await person.boundingBox())!;
+            const span = (await scene.locator(`[data-part=span${part}tier0]`).boundingBox())!;
+            expect(x).toBeGreaterThan(span.x);
+            expect(x + width).toBeLessThan(span.x + span.width);
+        }
+        const { texts } = await auditLayout(page);
+        const notes = texts.filter(text => reviewNotes.some(note => plain(note.text) === text));
+        expect(notes).toEqual([expect.stringContaining("another model")]);
+    });
 }
 
 for (const { path, texts } of pages) {

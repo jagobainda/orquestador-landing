@@ -17,7 +17,7 @@ if (!landing) throw new Error("Missing landing/home entry — create src/content
 const { author, requirements, guide, stages, stagesLegend, summary, notes } = landing.data;
 ---
 
-<Sheet class="pb-[clamp(14px,2.2vh,32px)] narrow:pb-5">
+<Sheet class="pb-[clamp(14px,2.2vh,32px)] narrow:pb-1 stacked:pb-5">
     <SiteHeader>
         <TextLink
             href={author.href}

@@ -1,27 +1,16 @@
 import type { Point } from "./compositions.ts";
+import { drawCrews, personHeight } from "./crews.ts";
 import { drawPerson } from "./figures.ts";
-import { INK, INK_2, PAPER, SIENNA, path } from "./sheet.ts";
+import { arcadeOf, buildTime, CORNICE, DECK, GAP } from "./arcade.ts";
+import { INK, INK_2, PAPER, RUST, SIENNA, path } from "./sheet.ts";
 import type { Site } from "./site.ts";
 
-const DECK = 7;
-const RING = 10;
+const REVIEWER = 1.3;
 
-const personHeight = ({ unit, people }: Site) => 30 * unit * people;
 const theodolite = ({ table, unit, people, deck }: Site) => ({
     x: table + 58 * people * unit,
     y: deck - 23 * people * unit,
 });
-
-function archOf({ piers, unit: u, deck }: Site) {
-    const radius = (piers[1] - piers[0]) / 2 - 8 * u;
-    const x = (piers[0] + piers[1]) / 2;
-    const spring = deck + 16 * u + radius;
-    const at = (angle: number, extra = 0): Point => [
-        x + Math.cos(angle) * (radius + extra),
-        spring + Math.sin(angle) * (radius + extra),
-    ];
-    return { x, radius, spring, at };
-}
 
 function drawBrief(site: Site) {
     const { table, deck, unit: u, people, line, curve, fill, group } = site;
@@ -65,10 +54,10 @@ function drawLead(site: Site) {
 }
 
 function drawPlan(site: Site) {
-    const { width, bleed, piers, deck, unit: u, dimension, mast, truss, groundAt, line, curve, group } = site;
+    const { width, bleed, banks, bays, joints, deck, unit: u, dimension, tiers, groundAt, line, curve, group } = site;
     const { x: sightX, y: sightY } = theodolite(site);
-    const arch = archOf(site);
-    const mastTop = deck - mast.height - 12 * u;
+    const { bay, count, topOf, openingAt } = arcadeOf(site);
+    const [start, end] = banks;
     const dimensionY = deck - dimension;
     const guide = (x1: number, y1: number, x2: number, y2: number, jitter = 0.4) =>
         line(x1, y1, x2, y2, "guide", 0, jitter);
@@ -78,46 +67,33 @@ function drawPlan(site: Site) {
         guide(x, sightY, Math.min(x + 16, width + bleed), sightY, 0.2);
         guide(x + 20, sightY, x + 21.5, sightY, 0);
     }
-    line(piers[0], dimensionY, piers[4], dimensionY, "thin", 8, 0.5);
-    for (const x of piers) {
+    line(start, dimensionY, end, dimensionY, "thin", 8, 0.5);
+    for (const x of joints) {
         line(x - 5, dimensionY + 5, x + 5, dimensionY - 5, "main", 0, 0.2);
         for (let y = dimensionY - 10; y < groundAt(x) + 12 * u; y += 22) {
             guide(x, y, x, y + 13, 0.2);
             guide(x, y + 16.5, x, y + 18, 0);
         }
     }
-    curve(
-        Array.from({ length: 41 }, (_, i) => arch.at(-Math.PI / 2 + (i / 40) * Math.PI * 2)),
-        "guide",
-        0.3,
-    );
-    guide(arch.x - arch.radius - 12, arch.spring, arch.x + arch.radius + 12, arch.spring, 0.3);
-    guide(arch.x, arch.spring - arch.radius - 8, arch.x, arch.spring + 16 * u, 0.2);
-    guide(mast.x - (mast.x - piers[3]) * 1.12, deck + 14 * u, mast.x, mastTop);
-    guide(piers[4] + (piers[4] - mast.x) * 0.12, deck + 14 * u, mast.x, mastTop);
-    guide(piers[2] - 20, deck - truss.height, piers[3] + 26, deck - truss.height);
-    const panel = (piers[3] - piers[2]) / truss.panels;
-    guide(piers[2], deck, piers[2] + panel * 1.15, deck - truss.height - 9 * u, 0.3);
-    guide(piers[3], deck, piers[3] - panel * 1.15, deck - truss.height - 9 * u, 0.3);
-    guide(piers[0] - 14 * u, deck, piers[4] + 14 * u, deck, 0.5);
-    guide(piers[0] - 14 * u, deck + DECK * u, piers[4] + 14 * u, deck + DECK * u, 0.5);
-    for (const t of [0.25, 0.5, 0.75]) {
-        const x = piers[1] + 8 * u + (piers[2] - piers[1] - 8 * u) * t;
-        guide(x, deck + DECK * u, x, groundAt(x));
+    guide(start - 14 * u, deck, end + 14 * u, deck, 0.5);
+    guide(start - 14 * u, deck + DECK * u, end + 14 * u, deck + DECK * u, 0.5);
+    for (const tier of tiers.keys()) {
+        for (let i = 0; i < count; i++) {
+            const { center, left, right, spring, arch } = openingAt(i, tier);
+            if (arch.length < 3) continue;
+            if (tier) guide(center - bay / 2, topOf(tier), center + bay / 2, topOf(tier), 0.3);
+            if (tier || i % bays !== 1) curve(arch, "guide", 0.3);
+            else {
+                const half = (right - left) / 2;
+                const circle = Array.from({ length: 17 }, (_, k): Point => {
+                    const angle = (k / 16) * Math.PI * 2 - Math.PI / 2;
+                    return [center + Math.cos(angle) * half, spring + Math.sin(angle) * half];
+                });
+                curve(circle, "guide", 0.3);
+            }
+        }
     }
-    guide(mast.x, mastTop, mast.x, groundAt(mast.x));
-    guide(piers[1] - 10, deck + 46 * u, piers[2] + 14, deck + 46 * u);
-}
-
-function drawDeck({ deck, unit: u, line, fill }: Site, from: number, to: number) {
-    const [left, right] = [from + 5 * u, to - 5 * u];
-    fill(path`M${left} ${deck}H${right}V${deck + DECK * u}H${left}Z`, INK, 0.72);
-    line(left, deck, right, deck, "strong", 1, 0.4);
-    line(left, deck + DECK * u, right, deck + DECK * u, "main", 1, 0.4);
-}
-
-function drawUnderdeck({ deck, unit: u, line }: Site, from: number, to: number) {
-    line(from, deck + (DECK + 5) * u, to, deck + (DECK + 5) * u, "thin", 2, 0.4);
+    for (let x = start + bay; x < end - 1; x += bay) guide(x, deck, x, groundAt(x), 0.3);
 }
 
 function drawAbutment({ deck, unit: u, groundAt, line, fill, wash }: Site, from: number, to: number) {
@@ -138,313 +114,168 @@ function drawTrack({ deck, unit: u, line }: Site, from: number, to: number) {
     for (let x = from; x < to; x += 9 * u) line(x, deck - 1.5 * u, x + 1, deck + 3 * u, "thin", 0, 0.2);
 }
 
-function drawStonePier(site: Site, x: number, width: number, top: number) {
-    const { unit: u, groundAt, between, random, line } = site;
-    const base = groundAt(x) + 4;
-    line(x - width / 2 - 2 * u, base, x - width / 2, top, "main", 3, 0.5);
-    line(x + width / 2 + 2 * u, base, x + width / 2, top, "main", 3, 0.5);
-    for (let y = top + 9 * u; y < base; y += 9.5 * u) {
-        if (random() < 0.82) line(x - width / 2, y, x + width / 2, y + between(-0.5, 0.5), "hair", 0, 0.3);
+function drawBay(site: Site, index: number, tier: number) {
+    const { joints, unit: u, random, between, line, curve, wash } = site;
+    const { bay, notch, topOf, openingAt, floorAt } = arcadeOf(site);
+    const { center, left, right, spring, arch } = openingAt(index, tier);
+    const [start, end, top] = [center - bay / 2, center + bay / 2, topOf(tier)];
+    const outline = (points: Point[]) => `M${points.map(([x, y]) => path`${x} ${y}`).join("L")}Z`;
+    const along = (from: number, to: number) =>
+        Array.from({ length: 9 }, (_, i): Point => {
+            const x = from + ((to - from) * i) / 8;
+            return [x, Math.max(top, floorAt(x, tier + 1))];
+        });
+    const cut = (x: number, side: number): Point[] =>
+        tier === 0 && joints.slice(1, -1).some(joint => Math.abs(joint - x) < 1)
+            ? [
+                  ...notch.flatMap(([reach, from, to]): Point[] => [
+                      [x + side * reach, top + from],
+                      [x + side * reach, top + to],
+                  ]),
+                  [x, top + notch[notch.length - 1][2]],
+              ]
+            : [[x, top]];
+    const open = arch.length > 2;
+    const hole = open ? outline([...arch, ...along(arch[0][0], arch.at(-1)![0]).toReversed()].toReversed()) : "";
+    wash(
+        outline([...cut(start, 1).toReversed(), ...cut(end, -1), ...along(start, end).toReversed()]) + hole,
+        "#c69561",
+        between(0.3, 0.46),
+        "wash-fine",
+    );
+    if (!open) return;
+
+    const [leftFoot, rightFoot] = [floorAt(left, tier + 1), floorAt(right, tier + 1)];
+    const depth = 6 * u;
+    if (rightFoot > spring) {
+        line(right, rightFoot, right, spring, "main", 2, 0.4);
         if (random() < 0.7) {
-            line(x + between(-width * 0.25, width * 0.25), y, x + between(-1, 1), y + 9 * u, "hair", 0, 0.2);
+            wash(outline([[right, spring], [end, spring], ...along(right, end).toReversed()]), "#b07a4c", 0.34);
         }
     }
-}
-
-function drawArchSpan(site: Site) {
-    const { piers, deck, unit: u, groundAt, random, line, curve, wash, group } = site;
-    const [a, b] = piers;
-    const { x: center, radius, spring, at } = archOf(site);
-    const angles = Array.from({ length: 49 }, (_, i) => Math.PI + (i / 48) * Math.PI);
-    const inside: Point[] = [];
-    const outside: Point[] = [];
-
-    group("span0", 3, 3.55);
-    drawAbutment(site, a - 22 * u, a + 5 * u);
-    angles.forEach((angle, i) => {
-        const inner = at(angle);
-        const outer = at(angle, RING * u);
-        const aboveGround = inner[1] < groundAt(inner[0]);
-        if (inner[1] < groundAt(inner[0]) + 6) inside.push(inner);
-        const underDeck = outer[1] > deck + DECK * u && outer[0] > a && outer[0] < b;
-        if (underDeck && outer[1] < groundAt(outer[0]) + 4) outside.push(outer);
-        if (i % 2 || !aboveGround) return;
-        line(...inner, ...at(angle, RING * u * 0.92), "thin", 0.5, 0.2);
-        if (i === 48 || random() >= 0.42) return;
-        const next = angles[i + 2];
-        const [nextInner, nextOuter] = [at(next), at(next, RING * u)];
+    curve(arch, "strong", 0.3);
+    const near = arch.filter(([x]) => x < center + bay * 0.12);
+    if (leftFoot > spring && near.length > 1) {
+        const inner = near.map(([x, y]): Point => [x + depth, y + depth * 0.4]);
+        line(left, leftFoot, left, spring, "main", 2, 0.4);
+        curve([[left + depth, leftFoot], ...inner], "hair", 0.3);
         wash(
-            path`M${inner[0]} ${inner[1]}L${outer[0]} ${outer[1]}L${nextOuter[0]} ${nextOuter[1]}L${nextInner[0]} ${nextInner[1]}Z`,
-            "#8e5530",
-            0.55,
+            outline([[left, leftFoot], ...near, ...inner.toReversed(), [left + depth, leftFoot]]),
+            RUST,
+            0.5,
             "wash-fine",
         );
+        for (let y = spring; y < leftFoot - 2; y += 5 * u) line(left, y + 2 * u, left + depth, y, "hair", 0, 0.2);
+    }
+    arch.forEach(([x, y], i) => {
+        if (i % 2) return;
+        const [dx, dy] = [(x - center) / (bay / 2), (y - spring) / (bay / 2)];
+        line(x, y, x + dx * 6 * u, y + dy * 6 * u, "hair", 0, 0.2);
     });
-    curve(inside, "strong", 0.4);
-    for (const side of [outside.filter(([x]) => x < center), outside.filter(([x]) => x >= center)]) {
-        if (side.length > 2) curve(side, "thin", 0.4);
+    for (let y = spring + 6 * u; y < Math.min(leftFoot, rightFoot) - 3; y += 9 * u) {
+        if (random() < 0.7) line(start, y, left, y, "hair", 0, 0.3);
+        if (random() < 0.7) line(right, y, end, y, "hair", 0, 0.3);
     }
-    drawStonePier(site, b, 17 * u, deck + DECK * u);
-    for (let y = deck + 14 * u, row = 0; y < spring; y += 9 * u, row++) {
-        for (let x = a + (row % 2) * 9 * u; x < b - 6 * u; x += 19 * u) {
-            const middle = x + 9 * u;
-            const inRing = Math.hypot(middle - center, y - spring) < radius + (RING + 5) * u;
-            if (inRing || y > groundAt(middle) - 4 || random() < 0.2) continue;
-            line(x, y, x + 17 * u, y, "hair", 0, 0.3);
-            if (random() < 0.75) line(x, y - 9 * u, x, y, "hair", 0, 0.2);
-        }
-    }
-    const intrados = angles
-        .map(angle => at(angle))
-        .filter(([x, y]) => y < groundAt(x))
-        .reverse()
-        .map(([x, y]) => path`L${x} ${y}`)
-        .join("");
-    wash(
-        path`M${a - 6} ${deck + 4}H${b + 6 * u}L${b + 7 * u} ${groundAt(b)}H${b - 8 * u}V${spring}` +
-            intrados +
-            path`L${a - 6} ${groundAt(a) + 20 * u}Z`,
-        "#b07a4c",
-        0.4,
-    );
-    wash(
-        path`M${b - 40 * u} ${deck + 8 * u}H${b + 6 * u}L${b + 7 * u} ${groundAt(b)}H${b - 8 * u}V${spring - 20 * u}Z`,
-        "#8e5530",
-        0.36,
-    );
-    for (let y = spring - 8 * u; y < groundAt(b); y += 4.2 * u) line(b + u, y, b + 7 * u, y - 3 * u, "hair", 0, 0.3);
-    drawDeck(site, a, b);
 }
 
-function drawTrestleSpan(site: Site) {
-    const { piers, deck, unit: u, trestleTier, groundAt, line, wash, group } = site;
-    const [, a, b] = piers;
-    const top = deck + DECK * u;
-    const tier = trestleTier * u;
-    const bents = [0.25, 0.5, 0.75, 1].map(t => a + 8 * u + (b - a - 8 * u) * t);
-
-    group("span1", 3, 3.75);
-    for (const x of bents) {
-        const base = groundAt(x) + 3;
-        line(x - 2.6 * u, base, x - 2.6 * u, top, "main", 4, 0.5);
-        line(x + 2.6 * u, base, x + 2.6 * u, top, "main", 4, 0.5);
-        line(x - 8 * u, base, x + 8 * u, base, "strong", 1, 0.3);
-        wash(path`M${x - 3.5 * u} ${top}h${7 * u}V${base}h${-7 * u}Z`, "#c69561", 0.6);
-    }
-    bents.forEach((right, bay) => {
-        const left = bay ? bents[bay - 1] : a + 9 * u;
-        const floor = Math.min(groundAt(left), groundAt(right));
-        for (let y = top + 2, row = 0; y + tier * 0.6 < floor; y += tier, row++) {
-            const bottom = Math.min(y + tier, floor - 2);
-            line(left, bottom, right, bottom, "main", 5, 0.4);
-            line(left, bottom + 3 * u, right, bottom + 3 * u, "thin", 3, 0.3);
-            line(left, bottom, right, y + 3, "thin", 1, 0.3);
-            if ((bay + row) % 2 === 0) line(left, y + 3, right, bottom, "thin", 1, 0.3);
-            if (bay === row && (bay === 1 || bay === 2)) {
-                wash(
-                    path`M${left - 3} ${y + 4 * u}L${right + 5} ${y - 3}L${right - 2} ${bottom + 6 * u}L${left + 5} ${bottom - 2}Z`,
-                    "#c69561",
-                    0.6,
-                );
-            } else if ((bay + row * 2) % 4 === 0) {
-                wash(path`M${left} ${y}H${right}V${bottom}H${left}Z`, "#efcb97", 0.34);
-            }
-        }
-    });
-    line(a + 8 * u, top + 5 * u, b, top + 5 * u, "thin", 2, 0.4);
-    drawDeck(site, a, b);
+function drawWalkway(site: Site, part: number, tier: number) {
+    const { joints, unit: u, groundAt, line, fill } = site;
+    const y = arcadeOf(site).topOf(tier);
+    const clear: number[] = [];
+    for (let x = joints[part] + 3 * u; x <= joints[part + 1] - 3 * u; x += 3) if (groundAt(x) > y) clear.push(x);
+    if (clear.length < 5) return;
+    const [from, to] = [clear[0], clear.at(-1)!];
+    fill(path`M${from} ${y}H${to}V${y + CORNICE * u}H${from}Z`, "#e8dccb", 1);
+    line(from, y, to, y, "strong", 2, 0.4);
+    line(from, y + CORNICE * u, to, y + CORNICE * u, "thin", 2, 0.3);
 }
 
-function drawLatticePier({ deck, unit: u, groundAt, line, wash }: Site, x: number) {
-    const top = deck + DECK * u;
-    const base = groundAt(x) + 2;
-    const half = (y: number) => 6 * u + 5 * u * ((y - top) / (base - top));
-    line(x - half(base), base, x - half(top), top, "main", 3, 0.4);
-    line(x + half(base), base, x + half(top), top, "main", 3, 0.4);
-    for (let y = top; y + 14 * u < base; y += 21 * u) {
-        const next = Math.min(y + 21 * u, base);
-        line(x - half(y), y, x + half(next), next, "hair", 1, 0.3);
-        line(x + half(y), y, x - half(next), next, "hair", 1, 0.3);
-        line(x - half(next), next, x + half(next), next, "thin", 1, 0.2);
+function drawPart(site: Site, part: number) {
+    const { banks, bays, joints, tiers, deck, unit: u, line, fill, group } = site;
+    const [left, right] = banks;
+    const from = joints[part] + (part === 0 ? 0 : GAP * u);
+    const to = joints[part + 1] - (part === 3 ? 0 : GAP * u);
+    for (let tier = tiers.length - 1; tier >= 0; tier--) {
+        const { start, end } = buildTime(part, tier, site);
+        group(`span${part}tier${tier}`, start, end, 8);
+        if (tier === 0 && part === 0) drawAbutment(site, left - 24 * u, left + 4 * u);
+        if (tier === 0 && part === 3) drawAbutment(site, right - 4 * u, right + 24 * u);
+        for (let bay = 0; bay < bays; bay++) drawBay(site, part * bays + bay, tier);
+        if (tier) drawWalkway(site, part, tier);
     }
-    line(x - 17 * u, base, x + 17 * u, base, "strong", 2, 0.4);
-    line(x - 14 * u, base, x - 16 * u, base + 10 * u, "thin", 1, 0.3);
-    line(x + 14 * u, base, x + 16 * u, base + 10 * u, "thin", 1, 0.3);
-    wash(path`M${x - 8 * u} ${top}h${16 * u}L${x + 12 * u} ${base}h${-24 * u}Z`, "#9ea7ab", 0.42);
+    const { end } = buildTime(part, 0, site);
+    group(`deck${part}`, end - 0.14, end + 0.05);
+    fill(path`M${from} ${deck}H${to}V${deck + DECK * u}H${from}Z`, INK, 0.72);
+    line(from, deck, to, deck, "strong", 1, 0.4);
+    line(from, deck + DECK * u, to, deck + DECK * u, "main", 1, 0.4);
 }
 
-function drawTrussSpan(site: Site) {
-    const { piers, deck, unit: u, truss, line, dot, wash, group } = site;
-    const [, , a, b] = piers;
-    const { panels } = truss;
-    const top = deck - truss.height;
-    const step = (b - a) / panels;
-
-    group("span2", 3.05, 3.6);
-    drawLatticePier(site, b);
-    line(a + step * 0.9, top, b - step * 0.9, top, "strong", 5, 0.4);
-    line(a + step * 0.9, top + 4 * u, b - step * 0.9, top + 4 * u, "thin", 3, 0.3);
-    line(a + 2, deck, a + step, top, "strong", 3, 0.4);
-    line(b - 2, deck, b - step, top, "strong", 3, 0.4);
-    for (let i = 1; i < panels; i++) {
-        const x = a + step * i;
-        line(x - 1.2 * u, top, x - 1.2 * u, deck, "main", 3, 0.3);
-        line(x + 1.4 * u, top, x + 1.4 * u, deck, "thin", 2, 0.3);
-        dot(x, top + 2 * u, 2.4 * u, INK, 0.8);
-        if (i !== panels / 2) line(x, top, i < panels / 2 ? x + step : x - step, deck, "main", 2, 0.3);
-    }
-    wash(
-        path`M${a + 4} ${deck}L${a + step} ${top}L${a + step * 2.9} ${top + 3 * u}L${a + step * 3.3} ${deck}Z`,
-        "#7f8b91",
-        0.58,
-    );
-    wash(
-        path`M${a + step * 4.1} ${deck}L${a + step * 4.4} ${top + 16 * u}L${a + step * 5.6} ${top + 8 * u}L${a + step * 5.2} ${deck}Z`,
-        "#9ea7ab",
-        0.42,
-    );
-    drawUnderdeck(site, a, b);
-    drawDeck(site, a, b);
-}
-
-function drawCableSpan(site: Site) {
-    const { width, bleed, piers, deck, unit: u, mast, groundAt, line, curve, wash, group } = site;
-    const [first, , , a, b] = piers;
-    const { x, cables } = mast;
-    const top = deck - mast.height;
-    const base = groundAt(x) + 3;
-
-    group("mast", 3, 3.35);
-    drawAbutment(site, b - 5 * u, b + 34 * u);
-    drawTrack(site, b + 34 * u, width + bleed);
-    drawTrack(site, first - 40 * u, first - 22 * u);
-    line(x - 8 * u, base, x - 3 * u, top, "strong", 3, 0.4);
-    line(x + 8 * u, base, x + 3 * u, top, "strong", 3, 0.4);
-    line(x - 4 * u, top, x + 4 * u, top, "main", 4, 0.2);
-    for (let y = top + 16 * u; y < deck - 20 * u; y += 14 * u) line(x - 4 * u, y, x + 4 * u, y, "hair", 0.5, 0.2);
-    line(x - 7 * u, deck + 34 * u, x + 7 * u, deck + 34 * u, "main", 2, 0.3);
-    line(x - 20 * u, base, x + 20 * u, base, "strong", 2, 0.4);
-
-    group("span3", 3.3, 3.7);
-    for (let i = 1; i <= cables; i++) {
-        const y = top + 6 * u + (cables - i) * 9 * u;
-        const ends = [x - ((x - a - 8 * u) * i) / cables, x + ((b - x - 8 * u) * i) / cables];
-        for (const end of ends) {
-            curve(
-                [
-                    [x, y],
-                    [(x + end) / 2, (y + deck) / 2 + 3 * u],
-                    [end, deck],
-                ],
-                i === cables ? "main" : "thin",
-                0.4,
-            );
-        }
-    }
-    wash(path`M${x - 4 * u} ${top}h${8 * u}L${x + 9 * u} ${base}h${-18 * u}Z`, "#8e5530", 0.5);
-    wash(path`M${x} ${top + 60 * u}L${x + (b - x) * 0.7} ${deck}H${x - (x - a) * 0.55}Z`, "#9ea7ab", 0.22);
-    drawUnderdeck(site, a, b);
-    drawDeck(site, a, b);
-}
-
-function drawCrews(site: Site) {
-    const { deck, unit: u, people, crews, trestleTier, truss, mast, line, fill, group } = site;
-    const size = u * people;
-    const height = personHeight(site) * 0.92;
-    const [arch, trestle, beam, cable] = crews;
-
-    group("crew0", 3.5, 3.78);
-    const hoist = arch + 22 * size;
-    line(hoist - 13 * size, deck, hoist, deck - 46 * size, "main", 3, 0.3);
-    line(hoist + 13 * size, deck, hoist, deck - 46 * size, "main", 3, 0.3);
-    line(hoist, deck - 45 * size, hoist, deck - 22 * size, "thin", 0, 0.2);
-    fill(path`M${hoist - 6 * size} ${deck - 22 * size}h${12 * size}v${9 * size}h${-12 * size}Z`, "#d9b892", 1, 0.9);
-    drawPerson(site, arch, deck, height, "reach");
-    drawPerson(site, arch + 42 * size, deck, height, "haul", INK, -1);
-
-    group("crew1", 3.68, 3.95);
-    const ladder = trestle - 30 * size;
-    const platform = deck + DECK * u + trestleTier * u;
-    line(ladder - 3.4 * size, deck - 10 * size, ladder - 6 * size, platform, "thin", 2, 0.2);
-    line(ladder + 3.4 * size, deck - 10 * size, ladder + size, platform, "thin", 2, 0.2);
-    for (let y = deck - 6 * size; y < platform - 3; y += 6 * size) {
-        line(ladder - 4.4 * size, y, ladder + 2.4 * size, y, "hair", 0, 0.2);
-    }
-    drawPerson(site, ladder - 17 * size, platform, height, "reach");
-    drawPerson(site, trestle, deck, height, "crouch");
-
-    group("crew2", 3.55, 3.85);
-    const chord = deck - truss.height;
-    const [beamTop, beamBottom] = [chord - 21.4 * size, chord - 18.8 * size];
-    fill(
-        path`M${beam - 46 * size} ${beamTop}H${beam + 48 * size}V${beamBottom}H${beam - 46 * size}Z`,
-        "#d9b892",
-        1,
-        0.8,
-    );
-    drawPerson(site, beam - 24 * size, chord, height, "carry");
-    drawPerson(site, beam + 26 * size, chord, height, "carry");
-
-    group("rig", 3.5, 3.7);
-    const top = deck - mast.height + 4 * u;
-    const seat = deck - mast.height * 0.5;
-    const rope = mast.x - 15 * size;
-    line(rope, top, mast.x, top, "main", 2, 0.2);
-    line(rope, top, rope, seat, "thin", 0, 0.2);
-    line(rope - 8 * size, seat, rope + 9 * size, seat, "strong", 0, 0.2);
-
-    group("crew3", 3.72, 3.95);
-    drawPerson(site, rope, seat, height, "reach");
-    drawPerson(site, cable, deck, height, "haul");
-    line(cable + 4.7 * size, deck - 24 * size, cable + 13 * size, deck - 74 * size, "hair", 0, 0.2);
+function drawTracks(site: Site) {
+    const { width, bleed, banks, unit: u, group } = site;
+    group("track", 3, 3.35);
+    drawTrack(site, banks[0] - 42 * u, banks[0] - 24 * u);
+    drawTrack(site, banks[1] + 24 * u, width + bleed);
 }
 
 function drawJoints(site: Site) {
-    const { piers, deck, unit: u, line, fill, dot, group } = site;
-    group("joints", 4, 4.4);
-    piers.forEach((x, i) => {
-        const from = x - (i === 0 ? 5 : 6) * u;
-        const to = x + (i === 4 ? 5 : 6) * u;
-        fill(path`M${from} ${deck}H${to}V${deck + DECK * u}H${from}Z`, INK, 0.72);
-    });
-    const rail = deck - 9 * u;
-    for (let x = piers[0]; x <= piers[4]; x += 15 * u) {
-        if (x < piers[2] - 4 || x > piers[3] + 4) line(x, deck, x, rail, "hair", 0.5, 0.2);
+    const { banks, joints, deck, unit: u, people, line, fill, dot, group } = site;
+    const { notch, topOf } = arcadeOf(site);
+    const rail = deck - 11 * u * people;
+    group("joints", 4, 4.3);
+    for (const x of joints.slice(1, -1)) {
+        for (const [reach, from, to] of notch) {
+            const [left, right] = [x - reach, x + reach];
+            const [top, bottom] = [topOf(0) + from, topOf(0) + to];
+            fill(path`M${left} ${top}H${right}V${bottom}H${left}Z`, "#e2ccb1", 1);
+            line(left, bottom, right, bottom, "hair", 0, 0.3);
+            for (const side of [left, right]) line(side, top, side, bottom, "hair", 0, 0.2);
+        }
+        fill(path`M${x - GAP * u} ${deck}h${2 * GAP * u}v${DECK * u}h${-2 * GAP * u}Z`, INK, 0.72);
+        line(x - GAP * u, deck, x + GAP * u, deck, "strong", 3, 0.3);
+        line(x - GAP * u, deck + DECK * u, x + GAP * u, deck + DECK * u, "main", 3, 0.3);
     }
-    line(piers[0] - 6, rail, piers[2], rail, "thin", 3, 0.4);
-    line(piers[3], rail, piers[4] + 6, rail, "thin", 3, 0.4);
-    for (const x of piers) dot(x, deck + (DECK * u) / 2, 4 * u, SIENNA, 1, 0.7);
+    for (let x = banks[0]; x <= banks[1]; x += 12 * u) line(x, deck, x, rail, "hair", 0.5, 0.2);
+    line(banks[0] - 6, rail, banks[1] + 6, rail, "thin", 3, 0.4);
+    for (const x of joints) dot(x, deck + (DECK * u) / 2, 2.4 * u, PAPER, 1, 0.8);
 }
 
 function drawTram(site: Site) {
     const { tram, deck, unit: u, people, line, fill, dot, group } = site;
-    const [width, height] = [50 * u * people, 19 * u * people];
-    const bottom = deck - 5 * u;
+    const size = u * people;
+    const [car, height, gap] = [44 * size, 24 * size, 4 * size];
+    const bottom = deck - 4 * size;
     const top = bottom - height;
-    const [left, right] = [tram - width / 2, tram + width / 2];
+    const first = tram.x - (tram.cars * (car + gap) - gap) / 2;
     group("tram", 4.38, 4.48);
-    fill(path`M${left} ${top}H${right}V${bottom}H${left}Z`, PAPER, 0.96);
-    line(left, top, right, top, "strong", 4, 0.3);
-    line(left, bottom, right, bottom, "strong", 2, 0.3);
-    line(left, top, left, bottom, "main", 1, 0.2);
-    line(right, top, right, bottom, "main", 1, 0.2);
-    const pane = width / 4 - 5 * u;
-    for (let i = 0; i < 4; i++) {
-        const x = left + 5 * u + (i * (width - 6 * u)) / 4;
-        fill(path`M${x} ${bottom - height * 0.78}h${pane}v${height * 0.42}h${-pane}Z`, "#e3b77e", 0.9, 0.6);
+    for (let i = 0; i < tram.cars; i++) {
+        const left = first + i * (car + gap);
+        const right = left + car;
+        if (i) line(left - gap, bottom - 3 * size, left, bottom - 3 * size, "main", 0, 0.2);
+        fill(path`M${left} ${top}H${right}V${bottom}H${left}Z`, PAPER, 0.96);
+        line(left, top, right, top, "strong", 2, 0.3);
+        line(left, bottom, right, bottom, "strong", 1, 0.3);
+        line(left, top, left, bottom, "main", 1, 0.2);
+        line(right, top, right, bottom, "main", 1, 0.2);
+        for (let pane = 0; pane < 3; pane++) {
+            const x = left + (4 + pane * 13) * size;
+            fill(path`M${x} ${top + 5 * size}h${10 * size}v${9 * size}h${-10 * size}Z`, "#e3b77e", 0.9, 0.6);
+        }
+        for (const t of [0.2, 0.8]) dot(left + car * t, bottom + 1.6 * size, 3 * size, INK, 0.9);
     }
-    for (const t of [-0.32, 0.32]) dot(tram + width * t, bottom + 2 * u, 3.2 * u, INK, 0.9);
 }
 
 function drawReview(site: Site) {
-    const { piers, deck, unit: u, people, plumb, line, fill, group } = site;
-    const x = piers[2] - 15 * u;
-    const footing = deck + 3 * u;
-    const bob = deck + plumb;
-    group("review", 4.2, 4.5);
-    drawPerson(site, x - 10 * u * people, footing, personHeight(site), "reach", SIENNA);
-    line(x, footing - 17 * u * people, x, bob, "sienna", 0, 0.15);
-    fill(path`M${x - 3.4 * u} ${bob}h${6.8 * u}l${-3.4 * u} ${11 * u}Z`, SIENNA, 0.95);
+    const { banks, reviews, deck, unit: u, groundAt, line, fill, group } = site;
+    const { bay, topOf } = arcadeOf(site);
+    const height = personHeight(site) * REVIEWER;
+    reviews.forEach((position, part) => {
+        const x = banks[0] + position * bay;
+        const bob = Math.min(topOf(1), groundAt(x)) - 34 * u;
+        group(`review${part}`, 4.15 + part * 0.08, 4.4 + part * 0.08);
+        drawPerson(site, x - height * 0.32, deck, height, "reach", RUST);
+        line(x, deck - height * 0.57, x, bob, "rust", 0, 0.15);
+        fill(path`M${x - 5 * u} ${bob}h${10 * u}l${-5 * u} ${14 * u}Z`, RUST, 1);
+    });
 }
 
 function drawLeaders({ leaders, line, dot, group }: Site) {
@@ -459,10 +290,8 @@ export function drawBridge(site: Site) {
     drawBrief(site);
     drawLead(site);
     drawPlan(site);
-    drawArchSpan(site);
-    drawTrestleSpan(site);
-    drawTrussSpan(site);
-    drawCableSpan(site);
+    drawTracks(site);
+    for (const part of [0, 1, 2, 3]) drawPart(site, part);
     drawCrews(site);
     drawLeaders(site);
     drawJoints(site);

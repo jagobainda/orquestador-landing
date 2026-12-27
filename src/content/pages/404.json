@@ -4,6 +4,6 @@
     "heading": "This span was <em>never</em> built.",
     "lead": "There is no page at this address.",
     "actions": [{ "label": "Back to the start", "href": "/" }],
-    "illustration": "Pencil drawing of a bridge with only its first span built. The rest is still in construction lines.",
+    "illustration": "Pencil drawing of an arched viaduct with only its first part built. The rest is still in construction lines.",
     "noindex": true
 }

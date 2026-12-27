@@ -10,25 +10,29 @@ interface Props {
 const { heading, lead, actions } = Astro.props;
 ---
 
-<div class="intro relative z-1 px-gutter pt-[clamp(10px,2.2vh,30px)] landscape:stacked:pb-16">
+<div class="intro relative z-1 px-gutter pt-[clamp(10px,2.2vh,30px)] landscape:stacked:pb-16 wide:flex wide:flex-wrap wide:items-start wide:justify-between wide:gap-x-10">
     <h1
         class="font-display text-display leading-none font-light tracking-[-0.012em] [&_em]:text-sienna"
         set:html={heading}
     />
-    <p class="mt-[clamp(8px,1.4vh,20px)] max-w-[35em] text-lead leading-normal text-ink-2 narrow:mt-2 narrow:leading-[1.42]">
-        {lead}
-    </p>
-    <div class="mt-[clamp(10px,1.8vh,26px)] flex flex-wrap gap-5.5 narrow:mt-3 narrow:gap-4">
-        {actions.map(({ label, href }, i) => (
-            <Button href={href} variant={i ? "sketched" : "solid"}>
-                {label}
-            </Button>
-        ))}
+    <div class="text-lead wide:max-w-[35em] wide:grow wide:basis-[27em]">
+        <p class="mt-[clamp(8px,1.4vh,20px)] max-w-[35em] leading-normal text-ink-2 narrow:mt-2 narrow:leading-[1.42]">
+            {lead}
+        </p>
+        <div class="mt-[clamp(10px,1.8vh,26px)] flex flex-wrap gap-5.5 narrow:mt-3 narrow:gap-4">
+            {actions.map(({ label, href }, i) => (
+                <Button href={href} variant={i ? "sketched" : "solid"}>
+                    {label}
+                </Button>
+            ))}
+        </div>
+        <slot />
     </div>
-    <slot />
 </div>
 
 <style>
+    @reference "../../styles/global.css";
+
     .intro {
         isolation: isolate;
     }
@@ -42,5 +46,10 @@ const { heading, lead, actions } = Astro.props;
         background: linear-gradient(90deg, var(--color-paper) 72%, transparent);
         mask: linear-gradient(#000 calc(100% - 22px), transparent);
         opacity: 0.93;
+
+        @variant wide {
+            width: 100%;
+            background: var(--color-paper);
+        }
     }
 </style>

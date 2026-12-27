@@ -97,33 +97,87 @@ const POSES = {
             [4.8, -20],
         ],
     },
+    push: {
+        hip: [-3, -12.8],
+        neck: [1.6, -20.8],
+        head: [4, -24.8],
+        feet: [
+            [-8, 0],
+            [0.6, 0],
+        ],
+        knees: [
+            [-4.6, -6.4],
+            [0.8, -6.8],
+        ],
+        hands: [
+            [9, -10.6],
+            [9.8, -11.4],
+        ],
+    },
+    hammer: {
+        hip: [-0.8, -12.8],
+        neck: [1.2, -21.4],
+        head: [3, -25.6],
+        feet: [
+            [-4.4, 0],
+            [3.6, 0],
+        ],
+        knees: [
+            [-2.4, -6.4],
+            [2.8, -6.6],
+        ],
+        hands: [
+            [6.4, -29],
+            [8, -13.4],
+        ],
+    },
+    climb: {
+        hip: [-1.6, -13.6],
+        neck: [0.4, -22.4],
+        head: [1.6, -27],
+        feet: [
+            [2.4, 0],
+            [2.8, -5],
+        ],
+        knees: [
+            [-0.2, -6.6],
+            [3.4, -11],
+        ],
+        hands: [
+            [5, -28],
+            [5, -22],
+        ],
+    },
 } satisfies Record<string, Pose>;
 
-export function drawPerson(
-    site: Site,
-    x: number,
-    y: number,
-    height: number,
-    pose: keyof typeof POSES,
-    color = INK,
-    facing = 1,
-) {
-    const { between, limb, fill, dot } = site;
+export type PoseName = keyof typeof POSES;
+
+const figureId = (name: string, pose: PoseName) => `${name}-${pose}`;
+
+function figureMarkup({ hip, neck, head, feet, knees, hands }: Pose) {
+    const legs = feet.map(([x, y], i) => [hip, knees[i], [x, y], [x + 1.6, y]]);
+    const arms = hands.map(([x, y]) => [
+        [neck[0], neck[1] + 1],
+        [(neck[0] + x) / 2 + 0.6, (neck[1] + y) / 2 + 1.6],
+        [x, y],
+    ]);
+    const limbs = (lines: number[][][], width: number) =>
+        `<path d="${lines.map(points => `M${points.map(([x, y]) => path`${x} ${y}`).join("L")}`).join("")}" fill="none" stroke-width="${width}"/>`;
+    const torso = path`M${neck[0] - 3} ${neck[1] + 0.4}L${neck[0] + 2.8} ${neck[1]}L${hip[0] + 2.4} ${hip[1] + 1.4}L${hip[0] - 2.6} ${hip[1] + 1.6}Z`;
+    return `${limbs(legs, 2.1)}${limbs(arms, 1.6)}<path d="${torso}" stroke="none"/><circle cx="${head[0]}" cy="${head[1]}" r="2.7" stroke="none"/>`;
+}
+
+export const figureDefinitions = (name: string) =>
+    `<defs>${Object.entries(POSES)
+        .map(
+            ([pose, points]) =>
+                `<g id="${figureId(name, pose as PoseName)}" fill="currentColor" stroke="currentColor" stroke-linejoin="round" opacity=".9">${figureMarkup(points)}</g>`,
+        )
+        .join("")}</defs>`;
+
+export function drawPerson(site: Site, x: number, y: number, height: number, pose: PoseName, color = INK, facing = 1) {
     const scale = height / 30;
-    const { hip, neck, head, feet, knees, hands }: Pose = POSES[pose];
-    const at = ([dx, dy]: Point): Point => [x + dx * scale * facing + between(-0.15, 0.15), y + dy * scale];
-    for (const i of [0, 1]) {
-        const foot = at(feet[i]);
-        limb([at(hip), at(knees[i]), foot, [foot[0] + 1.6 * scale * facing, foot[1]]], color, 2.1 * scale);
-        const elbow: Point = [(neck[0] + hands[i][0]) / 2 + 0.6, (neck[1] + hands[i][1]) / 2 + 1.6];
-        limb([at([neck[0], neck[1] + 1]), at(elbow), at(hands[i])], color, 1.6 * scale);
-    }
-    const [leftShoulder, rightShoulder] = [at([neck[0] - 3, neck[1] + 0.4]), at([neck[0] + 2.8, neck[1]])];
-    const [rightHip, leftHip] = [at([hip[0] + 2.4, hip[1] + 1.4]), at([hip[0] - 2.6, hip[1] + 1.6])];
-    fill(
-        path`M${leftShoulder[0]} ${leftShoulder[1]}L${rightShoulder[0]} ${rightShoulder[1]}L${rightHip[0]} ${rightHip[1]}L${leftHip[0]} ${leftHip[1]}Z`,
-        color,
-        0.88,
+    site.mark(
+        `<use href="#${figureId(site.name, pose)}" color="${color}" transform="${path`translate(${x} ${y})`}scale(${(scale * facing).toFixed(3)} ${scale.toFixed(3)})"/>`,
     );
-    dot(x + head[0] * scale * facing, y + head[1] * scale, 2.7 * scale, color, 0.88);
 }

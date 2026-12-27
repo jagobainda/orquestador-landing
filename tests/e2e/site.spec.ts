@@ -72,6 +72,19 @@ test("links lead to the product, its guide and its author", async ({ page }) => 
     await expect(page).toHaveURL("/");
 });
 
+test("only the links that leave the site open a new tab", async ({ page }) => {
+    for (const path of ["/", "/this-page-does-not-exist"]) {
+        await page.goto(path);
+        const links = await page
+            .getByRole("link")
+            .evaluateAll(links => links.map(link => ["href", "target", "rel"].map(name => link.getAttribute(name))));
+        expect(links.length).toBeGreaterThan(1);
+        for (const [href, ...attributes] of links) {
+            expect(attributes, href!).toEqual(href!.startsWith("http") ? ["_blank", "noopener"] : [null, null]);
+        }
+    }
+});
+
 test("search engines get the copy and the production address", async ({ page, request }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(index.title);

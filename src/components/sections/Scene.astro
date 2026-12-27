@@ -71,7 +71,7 @@ const EMPTY_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
     }
 
     .mid {
-        bottom: clamp(0px, calc((100cqh - 63.1cqw) / 4), 40px);
+        bottom: clamp(0px, calc((100cqh - 100cqw / var(--fit)) / 4), 40px);
 
         @variant mid {
             display: block;
@@ -79,7 +79,7 @@ const EMPTY_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
     }
 
     .tall {
-        bottom: clamp(-4px, calc((100cqh - 88cqw) / 2.6), 34px);
+        bottom: clamp(-4px, calc((100cqh - 100cqw / var(--fit)) / 2.6), 34px);
 
         @variant tall {
             display: block;

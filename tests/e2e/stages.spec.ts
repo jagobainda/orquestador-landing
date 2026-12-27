@@ -69,6 +69,7 @@ test("each stage replaces the summary and fits on a small phone", async ({ page 
         await expect(description).toHaveText([home.stages[stage - 1].text]);
         await expectSettled(page, stage);
         expect(await auditLayout(page)).toMatchObject({ overflow: { x: 0, y: 0 }, cut: [], collisions: [] });
+        expect((await page.locator("[data-scene]:visible").boundingBox())!.width).toBeGreaterThanOrEqual(320);
         const { width, height } = (await radio(page, stage).boundingBox())!;
         expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
     }
