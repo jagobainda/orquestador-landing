@@ -12,7 +12,10 @@ const VIEWPORTS = [
     { width: 390, height: 844 },
     { width: 360, height: 740 },
 ];
+const DRAWING_VIEWPORTS = [...VIEWPORTS.slice(0, 3), { width: 844, height: 390 }];
 const LAYERS = ["landscape", "span0", "span1", "span2", "span3"];
+
+const layerOf = (url: string) => url.match(/\/(landscape|span\d)\./)?.[1];
 
 async function expectAccessible(page: Page) {
     const { violations } = await new AxeBuilder({ page }).analyze();
@@ -102,16 +105,21 @@ for (const javaScriptEnabled of [true, false]) {
     test.describe(`with JavaScript ${javaScriptEnabled ? "on" : "off"}`, () => {
         test.use({ javaScriptEnabled });
 
-        for (const viewport of VIEWPORTS.slice(0, 3)) {
+        for (const viewport of DRAWING_VIEWPORTS) {
             test(`only the visible drawing is downloaded at ${viewport.width} px`, async ({ page }) => {
                 const downloads: string[] = [];
                 page.on("request", request => {
-                    const layer = request.url().match(/\/(landscape|span\d)\./)?.[1];
+                    const layer = layerOf(request.url());
                     if (layer) downloads.push(layer);
                 });
                 await page.setViewportSize(viewport);
                 await page.goto("/");
                 expect(downloads.sort()).toEqual(LAYERS);
+                const visible = page.locator("[data-scene]:visible img");
+                const sources = await visible.evaluateAll(images =>
+                    images.map(image => (image as HTMLImageElement).currentSrc),
+                );
+                expect(sources.map(layerOf)).toEqual(LAYERS);
             });
         }
     });
