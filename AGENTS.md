@@ -18,6 +18,7 @@ editing a file. Simplify unclear code. Record non-obvious decisions in short Eng
   in `src/content.config.ts`. Keep the site URL in `src/lib/seo.ts`.
 - Keep Tailwind, the theme tokens and the `wide`, `mid`, `tall` and `narrow` variants in `src/styles/global.css`.
 - Draw the illustration in `src/lib/illustration/` and run `npm run render:assets` after changing it (see 0004).
+- Move the drawing from `src/scripts/illustration.ts`, with its calculations in `src/lib/motion.ts` (see 0004).
 - Import one client module per domain from `src/scripts/` in the relevant component's `<script>`. No `main.ts`.
 
 ## Commands
@@ -27,7 +28,8 @@ Before pushing, run `npm run format:check`, `npm run typecheck`, `npm run build`
 `npm run test:e2e` and `npm audit --audit-level=high`. Use `npm run preview` to inspect the build.
 
 Install Chromium once with `npx playwright install --only-shell chromium`. The tests start the standalone server
-on 127.0.0.1 using `E2E_PORT` (default 4387). Keep them independent of copy and domain.
+on 127.0.0.1 using `E2E_PORT` (default 4387). Read expected copy from `src/content/`; only `site.spec.ts` names the
+production domain and the link targets.
 
 Keep every dependency on its latest compatible version and `npm audit` at 0. Never run `npm audit fix --force`.
 Each `overrides` entry and each version held back needs an ADR.

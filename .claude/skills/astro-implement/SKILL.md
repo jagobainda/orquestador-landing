@@ -41,18 +41,20 @@ Never flip the whole project to `output: "server"` for one dynamic page — opt 
 
 ```
 src/
+├── assets/         # rendered illustration, see scripts/render-assets.ts
 ├── components/
-│   ├── sections/   # larger page sections / modals
-│   ├── ui/         # base primitives (Button, Modal, Tabs...)
+│   ├── sections/   # larger page sections
+│   ├── ui/         # base primitives (Button, TextLink, HandUnderline)
 │   └── pages/      # per-page composition components (PageName.astro)
-├── content/        # JSON/MD content for collections
+├── content/        # JSON content for collections
 ├── content.config.ts
 ├── layouts/        # BaseLayout and any specialised layouts
-├── lib/            # framework-agnostic TS helpers (seo.ts, illustration/, ...)
+├── lib/            # framework-agnostic TS helpers (seo.ts, motion.ts, illustration/)
 ├── pages/          # routes (.astro / endpoints)
-├── scripts/        # client-side TS, one module per domain (illustration.ts, forms.ts,
-│                   # nav.ts...). No main.ts: each component imports its module directly.
+├── scripts/        # client-side TS, one module per domain (illustration.ts). No main.ts:
+│                   # each component imports its module directly.
 └── styles/         # global.css (Tailwind import + theme tokens)
+scripts/            # render-assets.ts, run after changing the drawing
 tests/e2e/          # Playwright + axe specs, run against the build
 .agents/decisions/  # ADRs, linked from AGENTS.md
 ```
@@ -70,7 +72,7 @@ Conventions to mirror:
 - **`<script>`**: if the logic is intrinsic to the component (depends on its own DOM /
   data-attributes and is not reused elsewhere), keep it inline. Non-trivial client logic, or logic
   reused by more than one component, lives in a domain module under `src/scripts/` (e.g.
-  `illustration.ts`, `forms.ts`) — never centralised in a `main.ts` that imports everything. The
+  `illustration.ts`) — never centralised in a `main.ts` that imports everything. The
   component's `<script>` imports the specific module it needs directly:
   `import { animateIllustration } from "../../scripts/illustration";`
 - **`<style>`** is scoped by default. Use `is:global` only when a style must reach the output of
@@ -135,7 +137,7 @@ uses it; only user-facing copy follows the rule above.
 
 Centralise structured data and site constants in `src/lib/seo.ts`. Page-level
 SEO fields (`title`, `description`, `noindex`, …) come from the route's
-`pages` collection entry — see the Content section. `ogImage` / `ogType` /
+`pages` collection entry — see the Content section. `ogImage` /
 `jsonLd` are still passed per-page into `BaseLayout`. Keep canonical URLs and
 Open Graph consistent.
 
@@ -145,8 +147,7 @@ Open Graph consistent.
   Twitter tags.
 - Serialise JSON-LD only with `serializeJsonLd` from `src/lib/seo.ts`. Plain `JSON.stringify` inside
   `set:html` lets a `</script>` in the data close the element.
-- Link only resources that exist: add the favicon `<link>` tags and `ogImage` once the files are in
-  `public/`.
+- Link only resources that exist in `public/`.
 
 ## Code style (Prettier — already configured)
 
@@ -154,15 +155,17 @@ Open Graph consistent.
 `endOfLine: lf` (`.gitattributes` forces LF on checkout). Never write comments in code, tests, templates,
 styles, scripts or configuration, and remove the ones in any file you edit. If code needs explaining,
 simplify it. Record non-obvious decisions in short English ADRs in `.agents/decisions/` and link them from
-`AGENTS.md`. Pending work goes in `TODO.md`, not in `TODO` markers.
+`AGENTS.md`. Leave no `TODO` markers.
 
 ## Tests
 
 Playwright and axe run against the production build served by the standalone Node server
 (`npm run build`, then `npm run test:e2e`). Playwright starts the server itself on 127.0.0.1 and `E2E_PORT`
 (default 4387). Install the browser once with `npx playwright install --only-shell chromium`. Specs live in
-`tests/e2e/` and must not depend on copy or on the domain, so editing content never breaks them. Cover new
-pages with axe and new behaviour with a spec.
+`tests/e2e/` and read the expected copy from `src/content/`, so editing content never breaks them; only `site.spec.ts`
+names the production domain and the link targets. `layout.ts` finds cut, hidden or overlapping content and `drawing.ts`
+reads the progress of the drawing with a paused clock: use them instead of fixed waits. Cover new pages with axe and new
+behaviour with a spec.
 
 ## Definition of done
 
@@ -172,4 +175,4 @@ pages with axe and new behaviour with a spec.
 4. `npm run build`, then `npm run test:e2e` against that build — both must pass.
 5. `npm audit` — target 0. Document any low or moderate advisory without a safe fix in an ADR.
    `npm audit --audit-level=high` must pass.
-6. Update `TODO.md` if you resolved or introduced a follow-up, and `AGENTS.md` if you added an ADR.
+6. Update `AGENTS.md` if you added an ADR.
