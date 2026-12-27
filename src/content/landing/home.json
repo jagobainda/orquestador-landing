@@ -1,0 +1,70 @@
+{
+    "author": { "label": "Made by jagobainda", "href": "https://jagoba.dev" },
+    "requirements": "Requires Windows 10 or 11 and Claude Code.",
+    "guide": {
+        "label": "Install guide",
+        "href": "https://github.com/jagobainda/orquestador/blob/main/INSTALL.md"
+    },
+    "stagesLegend": "Stages of the work",
+    "summary": "One task, several agents working in parallel, one tested result.",
+    "stages": [
+        {
+            "name": "Describe",
+            "text": "Describe your task once with /orquestador in Claude Code.",
+            "illustration": "Pencil drawing of a valley. On the left bank, you lay out a single task on a drawing table."
+        },
+        {
+            "name": "Plan",
+            "text": "Orquestador plans the work and splits it into independent tracks.",
+            "illustration": "The orchestrator sets out a bridge in construction lines, divided into four spans."
+        },
+        {
+            "name": "Match",
+            "text": "Past results guide each assignment. Your remaining quota is checked before every launch.",
+            "illustration": "Each planned span gets a name: Claude, Codex, Antigravity and Kimi, as one possible team."
+        },
+        {
+            "name": "Build",
+            "text": "Agents work in parallel. Orquestador asks before using a top-tier model or trying one for the first time.",
+            "illustration": "Four crews build four different spans at the same time. The joints between them are still open."
+        },
+        {
+            "name": "Check",
+            "text": "Orquestador combines the work. Another model reviews every change, and tests run before delivery.",
+            "illustration": "The spans are joined into one bridge. Another model checks the joints with a plumb line and a test tram has crossed to the right bank."
+        }
+    ],
+    "notes": {
+        "wide": [
+            { "text": "one task", "x": 118, "y": 311, "start": 0.9 },
+            { "text": "Orquestador", "x": 240, "y": 311, "start": 1.3 },
+            { "text": "one possible team", "x": 734, "y": 229, "start": 2.7 },
+            { "text": "Claude", "x": 392, "y": 251, "start": 2.2, "kind": "name" },
+            { "text": "Codex", "x": 619, "y": 251, "start": 2.3, "kind": "name" },
+            { "text": "Antigravity", "x": 855, "y": 251, "start": 2.4, "kind": "name" },
+            { "text": "Kimi", "x": 1229, "y": 251, "start": 2.5, "kind": "name" },
+            { "text": "reviewed by<br />another model", "x": 852, "y": 490, "start": 4.4, "kind": "review" },
+            { "text": "one tested result", "x": 1334, "y": 311, "start": 4.85 }
+        ],
+        "mid": [
+            { "text": "one task", "x": 42, "y": 156, "start": 0.9 },
+            { "text": "one possible team", "x": 266, "y": 95, "start": 2.7 },
+            { "text": "Claude", "x": 159, "y": 115, "start": 2.2, "kind": "name" },
+            { "text": "Codex", "x": 266, "y": 115, "start": 2.3, "kind": "name" },
+            { "text": "Antigravity", "x": 380, "y": 115, "start": 2.4, "kind": "name" },
+            { "text": "Kimi", "x": 552, "y": 115, "start": 2.5, "kind": "name" },
+            { "text": "reviewed by<br />another model", "x": 380, "y": 291, "start": 4.4, "kind": "review" },
+            { "text": "one tested<br />result", "x": 604, "y": 163, "start": 4.85 }
+        ],
+        "tall": [
+            { "text": "task", "x": 36, "y": 178, "start": 0.9 },
+            { "text": "one possible team", "x": 186, "y": 122, "start": 2.7 },
+            { "text": "Claude", "x": 112, "y": 148, "start": 2.2, "kind": "name" },
+            { "text": "Codex", "x": 195, "y": 148, "start": 2.3, "kind": "name" },
+            { "text": "Antigravity", "x": 302, "y": 148, "start": 2.4, "kind": "name" },
+            { "text": "Kimi", "x": 440, "y": 148, "start": 2.5, "kind": "name" },
+            { "text": "reviewed", "x": 296, "y": 304, "start": 4.4, "kind": "review" },
+            { "text": "tested<br />result", "x": 444, "y": 372, "start": 4.85 }
+        ]
+    }
+}

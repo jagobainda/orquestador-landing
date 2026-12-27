@@ -1,0 +1,31 @@
+---
+interface Props {
+    class?: string;
+}
+---
+
+<div class:list={["sheet", Astro.props.class]}>
+    <slot />
+</div>
+
+<style>
+    @reference "../../styles/global.css";
+
+    .sheet {
+        --drawing-min: 250px;
+
+        position: relative;
+        display: grid;
+        grid-template-rows: auto auto minmax(var(--drawing-min), 1fr) auto;
+        min-height: 100svh;
+        overflow: clip;
+
+        @variant mid {
+            --drawing-min: 400px;
+        }
+
+        @variant tall {
+            --drawing-min: max(294px, 62vw);
+        }
+    }
+</style>

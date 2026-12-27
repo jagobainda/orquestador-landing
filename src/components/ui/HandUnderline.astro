@@ -1,0 +1,39 @@
+---
+interface Props {
+    class?: string;
+}
+---
+
+<svg
+    class:list={["pointer-events-none absolute inset-x-0 h-1.5 w-full overflow-visible", Astro.props.class]}
+    viewBox="0 0 100 6"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+>
+    <path
+        d="M1 4Q40 1 99 3"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        vector-effect="non-scaling-stroke"
+    ></path>
+</svg>
+
+<style>
+    svg {
+        clip-path: inset(-2px 100% -2px 0);
+        transition: clip-path 250ms var(--ease-draw);
+    }
+
+    :global(a:hover > *) > svg,
+    :global(a:hover) > svg,
+    :global(:checked ~ label *) > svg {
+        clip-path: inset(-2px 0 -2px 0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        svg {
+            transition: none;
+        }
+    }
+</style>

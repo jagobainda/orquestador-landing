@@ -1,0 +1,170 @@
+---
+import HandUnderline from "../ui/HandUnderline.astro";
+
+interface Props {
+    legend: string;
+    summary: string;
+    stages: { name: string; text: string; illustration: string }[];
+}
+
+const { legend, summary, stages } = Astro.props;
+---
+
+<fieldset class="stages">
+    <legend class="sr-only">{legend}</legend>
+    <span class="rail"></span>
+    <p class="summary">{summary}</p>
+    {stages.map(({ name, text, illustration }, i) => (
+        <div class="stage" style={`--index: ${i}`} data-reached>
+            <input
+                type="radio"
+                name="stage"
+                id={`stage-${i + 1}`}
+                value={i + 1}
+                aria-describedby={`stage-${i + 1}-text`}
+                data-illustration={illustration}
+                autocomplete="off"
+                disabled
+            />
+            <label for={`stage-${i + 1}`}>
+                <span class="knot" />
+                <span class="relative inline-block pb-1.5 font-display text-stage leading-none">
+                    {name}
+                    <HandUnderline class="bottom-0 text-sienna" />
+                </span>
+            </label>
+            <p id={`stage-${i + 1}-text`}>{text}</p>
+        </div>
+    ))}
+</fieldset>
+
+<style>
+    @reference "../../styles/global.css";
+
+    .stages {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        column-gap: clamp(14px, 1.5vw, 30px);
+        min-width: 0;
+        margin-inline: var(--spacing-gutter);
+
+        @variant narrow {
+            column-gap: 0;
+        }
+    }
+
+    .rail {
+        position: absolute;
+        inset: 6px 0 auto;
+        height: 5px;
+        background:
+            linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / 100% 1px no-repeat,
+            repeating-linear-gradient(90deg, var(--color-ink-3) 0 1px, transparent 1px 12px);
+    }
+
+    .stage {
+        position: relative;
+
+        @variant narrow {
+            display: contents;
+        }
+    }
+
+    label {
+        display: block;
+        min-height: 46px;
+        padding-top: 21px;
+
+        @variant narrow {
+            position: relative;
+            grid-row: 1;
+            text-align: center;
+        }
+    }
+
+    input {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 46px;
+        opacity: 0;
+        cursor: pointer;
+
+        @variant narrow {
+            left: calc(var(--index) * 20%);
+            width: 20%;
+        }
+    }
+
+    input:disabled {
+        display: none;
+    }
+
+    input:focus-visible + label {
+        outline: 2px solid var(--color-sienna);
+        outline-offset: 0;
+    }
+
+    input:active + label {
+        scale: 0.97;
+
+        @media (prefers-reduced-motion: reduce) {
+            scale: none;
+        }
+    }
+
+    .knot {
+        position: absolute;
+        top: 1px;
+        left: -2px;
+        width: 11px;
+        height: 11px;
+        border: 1px solid var(--color-ink);
+        border-radius: 50%;
+        background: var(--color-paper);
+
+        @variant narrow {
+            left: calc(50% - 5px);
+        }
+    }
+
+    [data-reached] .knot {
+        background: var(--color-ink);
+    }
+
+    :checked + label .knot {
+        border-color: var(--color-sienna);
+        background: var(--color-sienna);
+        box-shadow:
+            0 0 0 3px var(--color-paper),
+            0 0 0 4px var(--color-sienna);
+    }
+
+    p {
+        color: var(--color-ink-2);
+        font-size: var(--text-detail);
+        line-height: 1.42;
+
+        @variant narrow {
+            display: none;
+            grid-row: 2;
+            grid-column: 1 / -1;
+            min-height: 2.84em;
+            padding-top: 3px;
+        }
+    }
+
+    .summary {
+        display: none;
+    }
+
+    :checked ~ p,
+    .stages:not(:has(:checked)) > .summary {
+        @variant narrow {
+            display: block;
+        }
+    }
+</style>

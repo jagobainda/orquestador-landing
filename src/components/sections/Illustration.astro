@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { compositions, type CompositionName } from "../../lib/illustration";
+import Scene from "./Scene.astro";
+
+interface Props {
+    label: string;
+    notes?: CollectionEntry<"landing">["data"]["notes"];
+    parts?: string[];
+}
+
+const { label, notes, parts } = Astro.props;
+const names = Object.keys(compositions) as CompositionName[];
+---
+
+<div class="slot">
+    <div role="img" aria-label={label} data-illustration>
+        {names.map(name => (
+            <Scene name={name} notes={notes?.[name]} parts={parts} />
+        ))}
+    </div>
+</div>
+
+<style>
+    .slot {
+        position: relative;
+        container-type: size;
+    }
+</style>

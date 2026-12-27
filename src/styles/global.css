@@ -1,18 +1,61 @@
 @import "tailwindcss";
 
-:root {
-    --bg-primary: #ffffff;
-    --bg-secondary: #f0f0f0;
-    --text-color: #1a1a1a;
+@custom-variant wide (@media (orientation: landscape) and (min-width: 1001px));
+@custom-variant mid (@media ((orientation: portrait) and (min-width: 601px)) or ((orientation: landscape) and (max-width: 1000.98px)));
+@custom-variant tall (@media (orientation: portrait) and (max-width: 600.98px));
+@custom-variant narrow (@media (max-width: 600.98px));
+
+@theme {
+    --color-*: initial;
+    --color-paper: #f7f5f0;
+    --color-ink: #2e2b27;
+    --color-ink-deep: #1f1d1a;
+    --color-ink-2: #5a544b;
+    --color-ink-3: #8a8378;
+    --color-rule: #c9c1b3;
+    --color-sienna: #a8683f;
+    --color-rust: #8e5530;
+
+    --text-brand: clamp(26px, 1.3vw, 34px);
+    --text-display: clamp(33px, min(4.1vw, 6.6vh), 108px);
+    --text-lead: clamp(14px, 1.08vw, 24px);
+    --text-detail: clamp(13px, 0.92vw, 20px);
+    --text-stage: clamp(20px, 1.55vw, 36px);
+    --text-label: clamp(11px, 0.52vw, 14px);
+    --text-action: clamp(11px, 0.8vw, 17px);
+    --text-note: clamp(14px, 1.06vw, 27px);
+    --text-name: clamp(14px, 1.18vw, 30px);
+
+    --spacing-gutter: clamp(18px, 5.55vw, 142px);
+    --ease-draw: cubic-bezier(0.45, 0, 0.25, 1);
 }
 
-body.dark {
-    --bg-primary: #161616;
-    --bg-secondary: #242424;
-    --text-color: #f5f5f5;
+@theme inline {
+    --font-*: initial;
+    --font-display: var(--font-cormorant);
+    --font-sans: var(--font-inter);
+    --font-mono: var(--font-plex);
+    --font-hand: var(--font-architects);
 }
 
-svg[data-icon] {
-    display: inline-block;
-    vertical-align: -0.125em;
+@layer base {
+    :root {
+        color-scheme: light;
+
+        @variant mid {
+            --text-display: max(33px, min(6.6vw, 6.6vh));
+        }
+
+        @variant narrow {
+            --text-brand: 24px;
+            --text-display: min(8.4vw, 46px);
+            --text-detail: 13.5px;
+            --text-stage: 18px;
+        }
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-sienna);
+        outline-offset: 3px;
+    }
 }

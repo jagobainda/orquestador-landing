@@ -1,0 +1,67 @@
+---
+import HandUnderline from "./HandUnderline.astro";
+
+interface Props {
+    href: string;
+    variant: "solid" | "sketched";
+}
+
+const { href, variant } = Astro.props;
+---
+
+<a
+    href={href}
+    class:list={[
+        "relative rounded-xs px-[2em] py-[1.4em] font-mono text-action leading-none tracking-[0.14em] whitespace-nowrap uppercase",
+        "transition duration-150 ease-out active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-100",
+        "narrow:px-4.25 narrow:py-4 narrow:tracking-[0.1em]",
+        variant === "solid" && "bg-ink text-paper hover:bg-ink-deep",
+    ]}
+>
+    {variant === "solid" ? (
+        <span class="relative">
+            <slot />
+            <HandUnderline class="-bottom-2 text-sienna" />
+        </span>
+    ) : (
+        <>
+            <svg class="frame" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M-3 1Q50 -.6 103 .8M99 -3Q100.4 20 99.2 43M103 39Q50 40.6 -2 39.2M.8 43Q-.4 20 .9 -3" />
+                <path d="M-1.6 -.6Q48 1.6 101.6 -.4M100 -2Q98.8 21 100.1 41.6M101.8 40.4Q52 38.6 -1.4 40.6M-.2 41.8Q1 19 -.1 -1.6" />
+            </svg>
+            <slot />
+        </>
+    )}
+</a>
+
+<style>
+    .frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+
+    .frame path {
+        fill: none;
+        stroke: currentColor;
+        vector-effect: non-scaling-stroke;
+    }
+
+    .frame path:last-child {
+        stroke-width: 0.8;
+        clip-path: inset(-10% 110% -10% -10%);
+        transition: clip-path 250ms var(--ease-draw);
+    }
+
+    a:hover .frame path:last-child {
+        clip-path: inset(-10%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .frame path:last-child {
+            transition: none;
+        }
+    }
+</style>

@@ -1,0 +1,18 @@
+---
+import HandUnderline from "./HandUnderline.astro";
+
+interface Props {
+    href: string;
+    accent?: boolean;
+    class?: string;
+}
+
+const { href, accent = false, class: className } = Astro.props;
+---
+
+<a href={href} class:list={["relative inline-block whitespace-nowrap", className]}>
+    <span class:list={["border-b pb-0.5", accent ? "border-sienna" : "border-rule"]}>
+        <slot />
+    </span>
+    <HandUnderline class="-bottom-1 text-sienna" />
+</a>

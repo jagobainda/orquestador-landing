@@ -1,21 +1,21 @@
 ---
+import { Font } from "astro:assets";
+import paper from "../assets/illustration/paper.webp";
 import { serializeJsonLd } from "../lib/seo";
 import "../styles/global.css";
 
 interface Props {
     title: string;
     description: string;
-    ogImage?: string;
-    ogType?: string;
+    ogImage?: { path: string; alt: string };
     noindex?: boolean;
-    jsonLd?: object | object[];
+    jsonLd?: object;
 }
 
-const { title, description, ogImage, ogType = "website", noindex = false, jsonLd } = Astro.props;
+const { title, description, ogImage, noindex = false, jsonLd } = Astro.props;
 
-const jsonLdItems = jsonLd ? [jsonLd].flat() : [];
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImageURL = ogImage && new URL(ogImage, Astro.site);
+const ogImageURL = ogImage && new URL(ogImage.path, Astro.site);
 ---
 
 <!doctype html>
@@ -23,6 +23,13 @@ const ogImageURL = ogImage && new URL(ogImage, Astro.site);
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#f7f5f0" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <Font cssVariable="--font-cormorant" preload={[{ weight: "300", style: "normal" }]} />
+        <Font cssVariable="--font-inter" preload />
+        <Font cssVariable="--font-plex" />
+        <Font cssVariable="--font-architects" />
         <title>{title}</title>
         <meta name="description" content={description} />
         {noindex ? (
@@ -30,29 +37,29 @@ const ogImageURL = ogImage && new URL(ogImage, Astro.site);
         ) : (
             <>
                 <link rel="canonical" href={canonicalURL} />
-                <meta property="og:type" content={ogType} />
+                <meta property="og:type" content="website" />
                 <meta property="og:title" content={title} />
                 <meta property="og:description" content={description} />
                 <meta property="og:url" content={canonicalURL} />
-                <meta name="twitter:card" content={ogImageURL ? "summary_large_image" : "summary"} />
+                <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
                 <meta name="twitter:title" content={title} />
                 <meta name="twitter:description" content={description} />
-                {ogImageURL && (
+                {ogImage && (
                     <>
                         <meta property="og:image" content={ogImageURL} />
-                        <meta property="og:image:alt" content={title} />
+                        <meta property="og:image:width" content="1200" />
+                        <meta property="og:image:height" content="630" />
+                        <meta property="og:image:alt" content={ogImage.alt} />
                         <meta name="twitter:image" content={ogImageURL} />
                     </>
                 )}
             </>
         )}
-        {jsonLdItems.map(item => (
-            <script type="application/ld+json" is:inline set:html={serializeJsonLd(item)} />
-        ))}
-        <slot name="head" />
+        {jsonLd && <script type="application/ld+json" is:inline set:html={serializeJsonLd(jsonLd)} />}
     </head>
 
-    <body class="bg-(--bg-primary) text-(--text-color) transition-colors duration-300">
+    <body class="relative bg-paper font-sans text-ink">
         <slot />
+        <div class="pointer-events-none absolute inset-0 z-3" style={`background-image: url(${paper.src})`}></div>
     </body>
 </html>

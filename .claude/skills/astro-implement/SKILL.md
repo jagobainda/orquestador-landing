@@ -15,8 +15,6 @@ is ambiguous about scope or behaviour, ask before building.
 - **Astro** with TypeScript in `strict` mode (`astro/tsconfigs/strict`), type-checked by `astro check`
   (`@astrojs/check`).
 - **Tailwind CSS** via the `@tailwindcss/vite` plugin (no `tailwind.config.js`; theme lives in CSS).
-- **astro-icon** for icons. Install the Iconify set you need (`npm i @iconify-json/<set>`) and use
-  `<Icon name="set:icon" />`, or place local SVGs in `src/icons/`.
 - **animejs** for animations (client-side only — see the Animations section below).
 - **Content Collections + Zod** for any structured/repeated content (`src/content.config.ts`).
 - **@astrojs/node** adapter (standalone) for on-demand routes; **@astrojs/sitemap** for the sitemap.
@@ -45,14 +43,13 @@ Never flip the whole project to `output: "server"` for one dynamic page — opt 
 ```
 src/
 ├── components/
-│   ├── cards/      # small repeated display units
 │   ├── sections/   # larger page sections / modals
 │   ├── ui/         # base primitives (Button, Modal, Tabs...)
 │   └── pages/      # per-page composition components (PageName.astro)
 ├── content/        # JSON/MD content for collections
 ├── content.config.ts
 ├── layouts/        # BaseLayout and any specialised layouts
-├── lib/            # framework-agnostic TS helpers (seo.ts, ...)
+├── lib/            # framework-agnostic TS helpers (seo.ts, illustration/, ...)
 ├── pages/          # routes (.astro / endpoints)
 ├── scripts/        # client-side TS, one module per domain (animations.ts, forms.ts,
 │                   # nav.ts...). No main.ts: each component imports its module directly.
@@ -86,14 +83,14 @@ Conventions to mirror:
 ## Styling (Tailwind)
 
 - `src/styles/global.css` is limited to `@import "tailwindcss";` + the `@theme` design tokens
-  (colours, spacing, fonts) + the theme variables (`--bg-primary`, `--text-color`, ... — light
-  default + `body.dark` overrides). No loose utility rules or accumulated `@apply` in there.
+  (colours, text sizes, spacing, fonts) + the composition variants. There is no dark theme. No loose utility rules or accumulated `@apply` in there.
   `BaseLayout` imports it from its frontmatter (`import "../styles/global.css";`), never through
   `@import` inside a `<style is:global>`.
 - Use standard Tailwind utilities whenever one exists; reach for arbitrary values (`[...]`) only
   for genuinely one-off cases.
-- Reference theme CSS variables with Tailwind's parenthesis shorthand: `bg-(--bg-primary)`, not
-  `bg-[var(--bg-primary)]`.
+- Reference other CSS variables with Tailwind's parenthesis shorthand: `bg-(--my-var)`, not
+  `bg-[var(--my-var)]`. In a scoped `<style>`, nest `@variant` inside the rule: Astro does not scope the
+  selectors inside a top-level `@variant` block.
 - When a utility is ambiguous about what the variable means (e.g. `text-` is colour *or* size),
   add the type hint: `text-(color:--my-var)` / `text-(length:--my-var)`.
 - Class ordering is handled by `prettier-plugin-tailwindcss` — run the formatter.

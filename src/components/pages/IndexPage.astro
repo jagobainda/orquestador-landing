@@ -1,11 +1,41 @@
 ---
+import { getEntry, type CollectionEntry } from "astro:content";
+import Illustration from "../sections/Illustration.astro";
+import Intro from "../sections/Intro.astro";
+import Sheet from "../sections/Sheet.astro";
+import SiteHeader from "../sections/SiteHeader.astro";
+import Stages from "../sections/Stages.astro";
+import TextLink from "../ui/TextLink.astro";
+
 interface Props {
-    heading: string;
+    page: CollectionEntry<"pages">["data"];
 }
 
-const { heading } = Astro.props;
+const { page } = Astro.props;
+const landing = await getEntry("landing", "home");
+if (!landing) throw new Error("Missing landing/home entry — create src/content/landing/home.json");
+const { author, requirements, guide, stages, stagesLegend, summary, notes } = landing.data;
 ---
 
-<main>
-    <h1>{heading}</h1>
-</main>
+<Sheet class="pb-[clamp(14px,2.2vh,32px)] narrow:pb-5">
+    <SiteHeader>
+        <TextLink
+            href={author.href}
+            class="font-mono text-label tracking-[min(0.14em,calc((100vw-300px)*0.012))] uppercase"
+        >
+            {author.label}
+        </TextLink>
+    </SiteHeader>
+    <main class="contents">
+        <Intro {...page}>
+            <p class="mt-[clamp(8px,1.3vh,18px)] text-detail text-ink-2">
+                {requirements}{" "}
+                <TextLink href={guide.href} accent>
+                    {guide.label}
+                </TextLink>
+            </p>
+        </Intro>
+        <Illustration label={page.illustration} notes={notes} />
+        <Stages legend={stagesLegend} summary={summary} stages={stages} />
+    </main>
+</Sheet>

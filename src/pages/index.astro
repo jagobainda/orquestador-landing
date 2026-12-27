@@ -1,13 +1,20 @@
 ---
 import IndexPage from "../components/pages/IndexPage.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { softwareSchema } from "../lib/seo";
 import { getEntry } from "astro:content";
 
 const page = await getEntry("pages", "index");
 if (!page) throw new Error("Missing pages/index entry — create src/content/pages/index.json");
-const { title, description, heading, noindex } = page.data;
+const { title, description, noindex, ogImageAlt = title } = page.data;
 ---
 
-<BaseLayout title={title} description={description} noindex={noindex}>
-    <IndexPage heading={heading} />
+<BaseLayout
+    title={title}
+    description={description}
+    noindex={noindex}
+    ogImage={{ path: "/og-image.png", alt: ogImageAlt }}
+    jsonLd={softwareSchema(description)}
+>
+    <IndexPage page={page.data} />
 </BaseLayout>

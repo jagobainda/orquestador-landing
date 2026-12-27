@@ -16,7 +16,8 @@ editing a file. Simplify unclear code. Record non-obvious decisions in short Eng
   put page composition in `src/components/pages/`.
 - Store copy in Content Collections. Validate JSON under `src/content/` with `glob` and Zod from `astro/zod`
   in `src/content.config.ts`. Keep the site URL in `src/lib/seo.ts`.
-- Keep Tailwind and the theme tokens in `src/styles/global.css`.
+- Keep Tailwind, the theme tokens and the `wide`, `mid`, `tall` and `narrow` variants in `src/styles/global.css`.
+- Draw the illustration in `src/lib/illustration/` and run `npm run render:assets` after changing it (see 0004).
 - Import one client module per domain from `src/scripts/` in the relevant component's `<script>`. No `main.ts`.
 
 ## Commands
@@ -36,3 +37,5 @@ Each `overrides` entry and each version held back needs an ADR.
 - [0001 · TypeScript held at 6](.agents/decisions/0001-typescript-held-at-6.md)
 - [0002 · domutils override](.agents/decisions/0002-domutils-override.md)
 - [0003 · css-what override](.agents/decisions/0003-css-what-override.md)
+- [0004 · Generated illustration](.agents/decisions/0004-generated-illustration.md)
+- [0005 · Conceptual sketch style](.agents/decisions/0005-conceptual-sketch-style.md)

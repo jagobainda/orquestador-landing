@@ -1,6 +1,9 @@
 {
-    "title": "Page not found",
-    "description": "The page you are looking for does not exist.",
-    "heading": "Page not found",
+    "title": "Page not found | Orquestador",
+    "description": "There is no page at this address.",
+    "heading": "This span was <em>never</em> built.",
+    "lead": "There is no page at this address.",
+    "actions": [{ "label": "Back to the start", "href": "/" }],
+    "illustration": "Pencil drawing of a bridge with only its first span built. The rest is still in construction lines.",
     "noindex": true
 }

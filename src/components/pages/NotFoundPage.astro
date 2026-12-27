@@ -1,13 +1,21 @@
 ---
+import type { CollectionEntry } from "astro:content";
+import Illustration from "../sections/Illustration.astro";
+import Intro from "../sections/Intro.astro";
+import Sheet from "../sections/Sheet.astro";
+import SiteHeader from "../sections/SiteHeader.astro";
+
 interface Props {
-    heading: string;
-    description: string;
+    page: CollectionEntry<"pages">["data"];
 }
 
-const { heading, description } = Astro.props;
+const { page } = Astro.props;
 ---
 
-<main>
-    <h1>{heading}</h1>
-    <p>{description}</p>
-</main>
+<Sheet>
+    <SiteHeader code="404" />
+    <main class="contents">
+        <Intro {...page} />
+        <Illustration label={page.illustration} parts={["brief", "lead", "plan", "span0"]} />
+    </main>
+</Sheet>
