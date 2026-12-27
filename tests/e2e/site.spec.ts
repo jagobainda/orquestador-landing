@@ -1,13 +1,24 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import index from "../../src/content/pages/index.json" with { type: "json" };
 import { serializeJsonLd } from "../../src/lib/seo";
+import { openAtRest } from "./layout";
+
+const SITE = "https://orquestador.jagoba.dev";
+const REPO = "https://github.com/jagobainda/orquestador";
+const DESKTOP = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
+
+async function expectAccessible(page: Page) {
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations).toEqual([]);
+}
 
 async function checkPage(page: Page) {
     await expect(page).toHaveTitle(/\S/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /\S/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/\S/);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations).toEqual([]);
+    await expectAccessible(page);
 }
 
 test("home loads without console errors or third-party requests", async ({ page, baseURL }) => {
@@ -43,3 +54,41 @@ test("JSON-LD cannot close its script element", async ({ page }) => {
     expect(JSON.parse(await scripts.innerHTML())).toEqual(data);
     await expect(page).toHaveTitle("safe");
 });
+
+test("links lead to the product, its guide and its author", async ({ page }) => {
+    await page.goto("/");
+    const links = await page.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")));
+    expect(links).toEqual(["/", "https://jagoba.dev", `${REPO}/releases/latest`, REPO, `${REPO}/blob/main/INSTALL.md`]);
+    await page.goto("/this-page-does-not-exist");
+    await page.getByRole("main").getByRole("link").click();
+    await expect(page).toHaveURL("/");
+});
+
+test("search engines get the copy and the production address", async ({ page, request }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(index.title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", index.description);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${SITE}/`);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `${SITE}/`);
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(image).toBe(`${SITE}/og-image.png`);
+    expect((await request.get(new URL(image!).pathname)).ok()).toBe(true);
+
+    expect(await (await request.get("/robots.txt")).text()).toContain(`Sitemap: ${SITE}/sitemap-index.xml`);
+    const locations = async (path: string) =>
+        [...(await (await request.get(path)).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, location]) => location);
+    expect(await locations("/sitemap-index.xml")).toEqual([`${SITE}/sitemap-0.xml`]);
+    expect(await locations("/sitemap-0.xml")).toEqual([`${SITE}/`]);
+});
+
+for (const viewport of [DESKTOP, PHONE]) {
+    test(`axe finds nothing at ${viewport.width} px`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await openAtRest(page, "/");
+        await expectAccessible(page);
+        await page.getByRole("radio").nth(2).check();
+        await expectAccessible(page);
+        await openAtRest(page, "/this-page-does-not-exist");
+        await expectAccessible(page);
+    });
+}

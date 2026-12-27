@@ -3,7 +3,7 @@ import type { Point } from "./compositions.ts";
 export const PAPER = "#f7f5f0";
 export const INK = "#2e2b27";
 export const INK_2 = "#5a544b";
-export const INK_3 = "#8a8378";
+const INK_3 = "#8a8378";
 export const SIENNA = "#a8683f";
 
 type Tone = "strong" | "main" | "thin" | "hair" | "guide" | "sienna";
@@ -42,7 +42,7 @@ const TONES: Record<Tone, Pass[]> = {
     ],
 };
 
-export const fixed = (value: number) => value.toFixed(1);
+const fixed = (value: number) => value.toFixed(1);
 
 function seededRandom(seed: number) {
     let state = seed;
