@@ -10,5 +10,9 @@ below 14 px. The page must fit without scrolling from 360×740 to 2560×1440, so
 asks for; smaller windows scroll. In the `tall` composition the drawing keeps at least 320 px of width so that the names
 stay apart.
 
+Text limits use `rem` so that the text follows the browser's font size. When it no longer fits in columns, the `stacked`
+variant lists the stages in one column and the page scrolls. The notes stay in pixels because they are part of the
+drawing, whose text alternative covers them.
+
 The stage radios are disabled in the HTML and hidden while they are, because without a script they would change nothing.
 The script that moves the drawing must enable them.

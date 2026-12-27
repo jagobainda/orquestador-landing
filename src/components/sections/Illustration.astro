@@ -1,6 +1,8 @@
 ---
+import type { ImageMetadata } from "astro";
 import type { CollectionEntry } from "astro:content";
-import { compositions, type CompositionName } from "../../lib/illustration";
+import { getImage } from "astro:assets";
+import { compositions, drawScene, type CompositionName } from "../../lib/illustration";
 import Scene from "./Scene.astro";
 
 interface Props {
@@ -12,6 +14,38 @@ interface Props {
 
 const { label, notes, parts, animated = false } = Astro.props;
 const names = Object.keys(compositions) as CompositionName[];
+const files = import.meta.glob<{ default: ImageMetadata }>("../../assets/illustration/*/*.webp", { eager: true });
+
+const scenes = await Promise.all(
+    names.map(async name => {
+        const { width, height, landscape, washes, lines } = drawScene(name, parts);
+        const layers = await Promise.all(
+            [landscape, ...washes].map(async ({ name: layer, box, start, end }) => {
+                const { default: src } = files[`../../assets/illustration/${name}/${layer}.webp`];
+                const widths = [0.5, 0.75, 1].map(scale => Math.round(src.width * scale));
+                const sources = await Promise.all(
+                    ["avif", "webp"].map(async format => {
+                        const { srcSet } = await getImage({ src, widths, format, quality: 45 });
+                        return { type: `image/${format}`, srcset: srcSet.attribute };
+                    }),
+                );
+                return {
+                    sources,
+                    width: src.width,
+                    height: src.height,
+                    sizes: `${Math.floor((box.width / width) * 100)}vw`,
+                    fade: `${start} ${end}`,
+                    style: [
+                        `left: ${(box.x / width) * 100}%`,
+                        `top: ${(box.y / height) * 100}%`,
+                        `width: ${(box.width / width) * 100}%`,
+                    ].join("; "),
+                };
+            }),
+        );
+        return { name, layers, lines };
+    }),
+);
 ---
 
 {animated && <script is:inline>
@@ -22,10 +56,32 @@ const names = Object.keys(compositions) as CompositionName[];
     }
 </script>}
 
+{scenes.map(
+    ({
+        name,
+        layers: [
+            {
+                sources: [{ type, srcset }],
+                sizes,
+            },
+        ],
+    }) => (
+        <link
+            rel="preload"
+            as="image"
+            type={type}
+            media={compositions[name].media}
+            imagesrcset={srcset}
+            imagesizes={sizes}
+            fetchpriority="high"
+        />
+    ),
+)}
+
 <div class="slot">
     <div role="img" aria-label={label} data-illustration>
-        {names.map(name => (
-            <Scene name={name} notes={notes?.[name]} parts={parts} />
+        {scenes.map(({ name, layers, lines }) => (
+            <Scene name={name} layers={layers} lines={lines} notes={notes?.[name]} />
         ))}
     </div>
 </div>

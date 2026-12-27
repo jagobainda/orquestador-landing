@@ -10,7 +10,7 @@ interface Props {
 const { heading, lead, actions } = Astro.props;
 ---
 
-<div class="intro relative z-1 px-gutter pt-[clamp(10px,2.2vh,30px)]">
+<div class="intro relative z-1 px-gutter pt-[clamp(10px,2.2vh,30px)] landscape:stacked:pb-16">
     <h1
         class="font-display text-display leading-none font-light tracking-[-0.012em] [&_em]:text-sienna"
         set:html={heading}
@@ -18,7 +18,7 @@ const { heading, lead, actions } = Astro.props;
     <p class="mt-[clamp(8px,1.4vh,20px)] max-w-[35em] text-lead leading-normal text-ink-2 narrow:mt-2 narrow:leading-[1.42]">
         {lead}
     </p>
-    <div class="mt-[clamp(10px,1.8vh,26px)] flex gap-5.5 narrow:mt-3 narrow:gap-4">
+    <div class="mt-[clamp(10px,1.8vh,26px)] flex flex-wrap gap-5.5 narrow:mt-3 narrow:gap-4">
         {actions.map(({ label, href }, i) => (
             <Button href={href} variant={i ? "sketched" : "solid"}>
                 {label}

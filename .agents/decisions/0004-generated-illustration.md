@@ -18,3 +18,7 @@ chosen, a critically damped spring that starts from the current position and vel
 the stage. There is no animation library because one value drives everything and must keep its velocity when it is
 interrupted. An inline script sets `data-intro` on `<html>` to hide the drawing before the first paint, and removes it after
 3 seconds in case the module fails.
+
+Only the visible composition is downloaded. Lazy loading cannot ensure it, because browsers ignore it without JavaScript,
+so every layer has a `<source media>` and an empty fallback image, and the landscape is preloaded. The `media` of each
+composition in `compositions.ts` must match its variant in `global.css`.

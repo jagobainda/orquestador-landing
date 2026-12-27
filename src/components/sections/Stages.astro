@@ -52,6 +52,11 @@ const { legend, summary, stages } = Astro.props;
         @variant narrow {
             column-gap: 0;
         }
+
+        @variant stacked {
+            grid-template-columns: 1fr;
+            row-gap: 1rem;
+        }
     }
 
     .rail {
@@ -61,6 +66,10 @@ const { legend, summary, stages } = Astro.props;
         background:
             linear-gradient(var(--color-ink), var(--color-ink)) 0 0 / 100% 1px no-repeat,
             repeating-linear-gradient(90deg, var(--color-ink-3) 0 1px, transparent 1px 12px);
+
+        @variant stacked {
+            display: none;
+        }
     }
 
     .stage {
@@ -68,6 +77,10 @@ const { legend, summary, stages } = Astro.props;
 
         @variant narrow {
             display: contents;
+        }
+
+        @variant stacked {
+            display: block;
         }
     }
 
@@ -80,6 +93,11 @@ const { legend, summary, stages } = Astro.props;
             position: relative;
             grid-row: 1;
             text-align: center;
+        }
+
+        @variant stacked {
+            padding: 0 0 0 1em;
+            text-align: left;
         }
     }
 
@@ -97,10 +115,19 @@ const { legend, summary, stages } = Astro.props;
             left: calc(var(--index) * 20%);
             width: 20%;
         }
+
+        @variant stacked {
+            left: 0;
+            width: 100%;
+        }
     }
 
     input:disabled {
         display: none;
+    }
+
+    input:enabled + label {
+        cursor: pointer;
     }
 
     input:focus-visible + label {
@@ -128,6 +155,11 @@ const { legend, summary, stages } = Astro.props;
 
         @variant narrow {
             left: calc(50% - 5px);
+        }
+
+        @variant stacked {
+            top: calc(var(--text-stage) / 2 - 5px);
+            left: 0;
         }
     }
 
@@ -159,6 +191,11 @@ const { legend, summary, stages } = Astro.props;
             min-height: 2.84em;
             padding-top: 3px;
         }
+
+        @variant stacked {
+            display: block;
+            min-height: 0;
+        }
     }
 
     .summary {
@@ -169,6 +206,12 @@ const { legend, summary, stages } = Astro.props;
     .stages:not(:has(:checked)) > .summary {
         @variant narrow {
             display: block;
+        }
+    }
+
+    .stages:not(:has(:checked)) > .summary {
+        @variant stacked {
+            display: none;
         }
     }
 </style>

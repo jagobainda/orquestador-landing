@@ -12,7 +12,7 @@ interface Props {
 const { page } = Astro.props;
 ---
 
-<Sheet>
+<Sheet class="portrait:pb-[max(0px,calc((100svh-560px)*0.5))]">
     <SiteHeader code="404" />
     <main class="contents">
         <Intro {...page} />

@@ -91,16 +91,42 @@ for (const stage of [1, 5]) {
     });
 }
 
-test("the drawing never passes a stage chosen just before reaching it", async ({ page }) => {
+for (const { stage, from, wait } of [
+    { stage: 3, from: 2.85, wait: 0 },
+    { stage: 4, from: 3.8, wait: 240 },
+]) {
+    test(`the drawing never passes stage ${stage} when it is chosen just before`, async ({ page }) => {
+        await openPaused(page);
+        await runUntil(page, from);
+        await page.clock.runFor(wait);
+        expect((await progress(page)).min).toBeLessThan(stage);
+        await radio(page, stage).check();
+        for (let frame = 0; frame < 40; frame++) {
+            await page.clock.runFor(16);
+            expect((await progress(page)).min).toBeLessThanOrEqual(stage);
+        }
+        await expectSettled(page, stage);
+    });
+}
+
+test("quick changes of direction keep the speed and end at the last stage", async ({ page }) => {
     await openPaused(page);
-    await runUntil(page, 2.85);
-    expect((await progress(page)).min).toBeLessThan(3);
-    await radio(page, 3).check();
-    for (let frame = 0; frame < 40; frame++) {
-        await page.clock.runFor(16);
-        expect((await progress(page)).min).toBeLessThanOrEqual(3);
-    }
-    await expectSettled(page, 3);
+    await runUntil(page, LAST_STAGE);
+    await radio(page, 1).check();
+    await page.clock.runFor(240);
+    const falling = await progress(page);
+    await radio(page, 5).check();
+    await page.clock.runFor(32);
+    const turning = await progress(page);
+    expect(turning.max).toBeLessThan(falling.max);
+    expect(turning.max).toBeGreaterThan(falling.max - 0.4);
+    await page.clock.runFor(160);
+    await radio(page, 2).check();
+    await page.clock.runFor(64);
+    await radio(page, 4).check();
+    await page.clock.runFor(SETTLE_TIME);
+    await expectChosen(page, 4);
+    await expectSettled(page, 4);
 });
 
 test("the spring stops at the stage from any moment of the entrance", () => {
@@ -117,6 +143,31 @@ test("the spring stops at the stage from any moment of the entrance", () => {
             expect(motion).toEqual(rest(target));
         }
     }
+});
+
+test("the spring never crosses its stage when the direction changes in flight", () => {
+    const crossed: string[] = [];
+    for (const first of [1, 2, 3, 4, 5]) {
+        for (const second of [1, 2, 3, 4, 5]) {
+            for (let frames = 1; frames <= 60; frames++) {
+                let motion = rest(3.4);
+                for (const [target, duration] of [
+                    [first, frames],
+                    [second, frames],
+                    [first, 150],
+                ]) {
+                    const side = Math.sign(motion.position - target);
+                    for (let frame = 0; frame < duration; frame++) {
+                        motion = springStep(motion, target, 1 / 60);
+                        if (side && Math.sign(motion.position - target) === -side)
+                            crossed.push(`${first} ${second} ${frames}`);
+                    }
+                }
+                expect(motion).toEqual(rest(first));
+            }
+        }
+    }
+    expect(crossed).toEqual([]);
 });
 
 test("reduced motion shows the finished drawing and changes stage at once", async ({ page }) => {
@@ -182,11 +233,17 @@ test("the finished drawing appears if its script does not run", async ({ page })
 test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });
 
-    test("the drawing is finished and no control is offered", async ({ page }) => {
-        await page.goto("/");
-        await expect(drawing(page)).toHaveCSS("opacity", "1");
-        await expectSettled(page, LAST_STAGE);
-        await expect(page.locator("input:visible")).toHaveCount(0);
-        for (const { text } of home.stages) await expect(page.getByText(text)).toBeVisible();
-    });
+    for (const { viewport, texts } of [
+        { viewport: { width: 1440, height: 900 }, texts: home.stages.map(({ text }) => text) },
+        { viewport: PHONE, texts: [home.summary] },
+    ]) {
+        test(`the drawing is finished and no control is offered at ${viewport.width} px`, async ({ page }) => {
+            await page.setViewportSize(viewport);
+            await page.goto("/");
+            await expect(drawing(page)).toHaveCSS("opacity", "1");
+            await expectSettled(page, LAST_STAGE);
+            await expect(page.locator("input:visible")).toHaveCount(0);
+            await expect(page.locator("fieldset p:visible")).toHaveText(texts);
+        });
+    }
 });

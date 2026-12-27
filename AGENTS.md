@@ -16,7 +16,7 @@ editing a file. Simplify unclear code. Record non-obvious decisions in short Eng
   put page composition in `src/components/pages/`.
 - Store copy in Content Collections. Validate JSON under `src/content/` with `glob` and Zod from `astro/zod`
   in `src/content.config.ts`. Keep the site URL in `src/lib/seo.ts`.
-- Keep Tailwind, the theme tokens and the `wide`, `mid`, `tall` and `narrow` variants in `src/styles/global.css`.
+- Keep Tailwind, the theme tokens and the `wide`, `mid`, `tall`, `narrow` and `stacked` variants in `src/styles/global.css`.
 - Draw the illustration in `src/lib/illustration/` and run `npm run render:assets` after changing it (see 0004).
 - Move the drawing from `src/scripts/illustration.ts`, with its calculations in `src/lib/motion.ts` (see 0004).
 - Import one client module per domain from `src/scripts/` in the relevant component's `<script>`. No `main.ts`.

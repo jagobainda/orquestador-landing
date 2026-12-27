@@ -1,9 +1,10 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
-@custom-variant wide (@media (orientation: landscape) and (min-width: 1001px));
-@custom-variant mid (@media ((orientation: portrait) and (min-width: 601px)) or ((orientation: landscape) and (max-width: 1000.98px)));
-@custom-variant tall (@media (orientation: portrait) and (max-width: 600.98px));
-@custom-variant narrow (@media (max-width: 600.98px));
+@custom-variant wide (@media (orientation: landscape) and (width > 1000px));
+@custom-variant mid (@media ((orientation: portrait) and (width > 600px)) or ((orientation: landscape) and (width <= 1000px)));
+@custom-variant tall (@media (orientation: portrait) and (width <= 600px));
+@custom-variant narrow (@media (width <= 600px));
+@custom-variant stacked (@media (width < 20em) or ((width > 600px) and (width < 37.5em)));
 
 @theme {
     --color-*: initial;
@@ -16,13 +17,13 @@
     --color-sienna: #a8683f;
     --color-rust: #8e5530;
 
-    --text-brand: clamp(26px, 1.3vw, 34px);
-    --text-display: clamp(33px, min(4.1vw, 6.6vh), 108px);
-    --text-lead: clamp(14px, 1.08vw, 24px);
-    --text-detail: clamp(13px, 0.92vw, 20px);
-    --text-stage: clamp(20px, 1.55vw, 36px);
-    --text-label: clamp(11px, 0.52vw, 14px);
-    --text-action: clamp(11px, 0.8vw, 17px);
+    --text-brand: clamp(1.625rem, 1.3vw, 2.125rem);
+    --text-display: clamp(2.0625rem, min(4.1vw, 6.6vh), 6.75rem);
+    --text-lead: clamp(0.875rem, 1.08vw, 1.5rem);
+    --text-detail: clamp(0.8125rem, 0.92vw, 1.25rem);
+    --text-stage: clamp(1.25rem, 1.55vw, 2.25rem);
+    --text-label: clamp(0.6875rem, 0.52vw, 0.875rem);
+    --text-action: clamp(0.6875rem, 0.8vw, 1.0625rem);
     --text-note: clamp(14px, 1.06vw, 27px);
     --text-name: clamp(14px, 1.18vw, 30px);
 
@@ -42,14 +43,14 @@
         color-scheme: light;
 
         @variant mid {
-            --text-display: max(33px, min(6.6vw, 6.6vh));
+            --text-display: max(2.0625rem, min(6.6vw, 6.6vh));
         }
 
         @variant narrow {
-            --text-brand: 24px;
-            --text-display: min(8.4vw, 46px);
-            --text-detail: 13.5px;
-            --text-stage: 18px;
+            --text-brand: 1.5rem;
+            --text-display: max(1.6rem, min(8.4vw, 2.875rem));
+            --text-detail: 0.84375rem;
+            --text-stage: 1.125rem;
         }
     }
 

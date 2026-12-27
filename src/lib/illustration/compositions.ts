@@ -2,6 +2,7 @@ export type Point = [number, number];
 type Leader = { from: Point; to: Point; start: number };
 
 export interface Composition {
+    media: string;
     width: number;
     height: number;
     sky: number;
@@ -29,6 +30,7 @@ export interface Composition {
 
 export const compositions = {
     wide: {
+        media: "(orientation: landscape) and (width > 1000px)",
         width: 1440,
         height: 620,
         sky: 225,
@@ -91,6 +93,7 @@ export const compositions = {
         ],
     },
     mid: {
+        media: "((orientation: portrait) and (width > 600px)) or ((orientation: landscape) and (width <= 1000px))",
         width: 640,
         height: 440,
         sky: 36,
@@ -145,6 +148,7 @@ export const compositions = {
         leaders: [],
     },
     tall: {
+        media: "(orientation: portrait) and (width <= 600px)",
         width: 480,
         height: 480,
         sky: 58,

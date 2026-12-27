@@ -6,8 +6,8 @@ interface Props {
 const { code } = Astro.props;
 ---
 
-<header class="relative z-2 flex items-center justify-between gap-4 px-gutter pt-[clamp(12px,2.6vh,34px)]">
-    <a href="/" class="flex items-center gap-[0.4em] font-display text-brand leading-none tracking-[0.01em]">
+<header class="relative z-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 px-gutter pt-[clamp(12px,2.6vh,34px)]">
+    <a href="/" class="flex flex-wrap items-center gap-[0.4em] font-display text-brand leading-none tracking-[0.01em]">
         <img src="/favicon.svg" alt="" width="32" height="32" class="size-[1em]" />
         orquestador
         {code && <span class="ml-[0.5em] font-mono text-xs tracking-[0.16em]">{code}</span>}

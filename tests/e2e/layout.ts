@@ -68,6 +68,13 @@ export function auditLayout(page: Page) {
         const cut = [...texts, ...links, ...boxes("input"), ...parts].filter(({ element, rects }) =>
             framesOf(element).some(frame => rects.some(rect => !fits(rect, frame))),
         );
+        const spans = parts.filter(({ element }) => element.matches("[data-part^=span]"));
+        const intro = [...texts, ...links].filter(({ element }) => element.closest(".intro"));
+        const covered = intro.flatMap(a =>
+            spans
+                .filter(b => a.rects.some(rect => b.rects.some(other => overlap(rect, other))))
+                .map(b => `${nameOf(a.element)} / ${nameOf(b.element)}`),
+        );
         const solid = [...texts, ...links, ...boxes("fieldset")];
         const collisions = solid.flatMap((a, i) =>
             solid
@@ -80,7 +87,7 @@ export function auditLayout(page: Page) {
             overflow: { x: root.scrollWidth - innerWidth, y: root.scrollHeight - innerHeight },
             texts: texts.map(({ element }) => nameOf(element)),
             cut: cut.map(({ element }) => nameOf(element)),
-            collisions,
+            collisions: [...collisions, ...covered],
         };
     });
 }

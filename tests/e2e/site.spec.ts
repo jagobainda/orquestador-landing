@@ -6,8 +6,13 @@ import { openAtRest } from "./layout";
 
 const SITE = "https://orquestador.jagoba.dev";
 const REPO = "https://github.com/jagobainda/orquestador";
-const DESKTOP = { width: 1440, height: 900 };
-const PHONE = { width: 390, height: 844 };
+const VIEWPORTS = [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 360, height: 740 },
+];
+const LAYERS = ["landscape", "span0", "span1", "span2", "span3"];
 
 async function expectAccessible(page: Page) {
     const { violations } = await new AxeBuilder({ page }).analyze();
@@ -81,7 +86,7 @@ test("search engines get the copy and the production address", async ({ page, re
     expect(await locations("/sitemap-0.xml")).toEqual([`${SITE}/`]);
 });
 
-for (const viewport of [DESKTOP, PHONE]) {
+for (const viewport of VIEWPORTS) {
     test(`axe finds nothing at ${viewport.width} px`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await openAtRest(page, "/");
@@ -90,5 +95,24 @@ for (const viewport of [DESKTOP, PHONE]) {
         await expectAccessible(page);
         await openAtRest(page, "/this-page-does-not-exist");
         await expectAccessible(page);
+    });
+}
+
+for (const javaScriptEnabled of [true, false]) {
+    test.describe(`with JavaScript ${javaScriptEnabled ? "on" : "off"}`, () => {
+        test.use({ javaScriptEnabled });
+
+        for (const viewport of VIEWPORTS.slice(0, 3)) {
+            test(`only the visible drawing is downloaded at ${viewport.width} px`, async ({ page }) => {
+                const downloads: string[] = [];
+                page.on("request", request => {
+                    const layer = request.url().match(/\/(landscape|span\d)\./)?.[1];
+                    if (layer) downloads.push(layer);
+                });
+                await page.setViewportSize(viewport);
+                await page.goto("/");
+                expect(downloads.sort()).toEqual(LAYERS);
+            });
+        }
     });
 }
