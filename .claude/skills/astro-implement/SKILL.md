@@ -15,7 +15,6 @@ is ambiguous about scope or behaviour, ask before building.
 - **Astro** with TypeScript in `strict` mode (`astro/tsconfigs/strict`), type-checked by `astro check`
   (`@astrojs/check`).
 - **Tailwind CSS** via the `@tailwindcss/vite` plugin (no `tailwind.config.js`; theme lives in CSS).
-- **animejs** for animations (client-side only — see the Animations section below).
 - **Content Collections + Zod** for any structured/repeated content (`src/content.config.ts`).
 - **@astrojs/node** adapter (standalone) for on-demand routes; **@astrojs/sitemap** for the sitemap.
 - **Playwright + axe** for end-to-end and accessibility tests against the production build (`tests/e2e/`).
@@ -51,7 +50,7 @@ src/
 ├── layouts/        # BaseLayout and any specialised layouts
 ├── lib/            # framework-agnostic TS helpers (seo.ts, illustration/, ...)
 ├── pages/          # routes (.astro / endpoints)
-├── scripts/        # client-side TS, one module per domain (animations.ts, forms.ts,
+├── scripts/        # client-side TS, one module per domain (illustration.ts, forms.ts,
 │                   # nav.ts...). No main.ts: each component imports its module directly.
 └── styles/         # global.css (Tailwind import + theme tokens)
 tests/e2e/          # Playwright + axe specs, run against the build
@@ -71,9 +70,9 @@ Conventions to mirror:
 - **`<script>`**: if the logic is intrinsic to the component (depends on its own DOM /
   data-attributes and is not reused elsewhere), keep it inline. Non-trivial client logic, or logic
   reused by more than one component, lives in a domain module under `src/scripts/` (e.g.
-  `animations.ts`, `forms.ts`) — never centralised in a `main.ts` that imports everything. The
+  `illustration.ts`, `forms.ts`) — never centralised in a `main.ts` that imports everything. The
   component's `<script>` imports the specific module it needs directly:
-  `import { fadeInOnScroll } from "../../scripts/animations";`
+  `import { animateIllustration } from "../../scripts/illustration";`
 - **`<style>`** is scoped by default. Use `is:global` only when a style must reach the output of
   child components.
 - **Passing frontmatter data to a client `<script>`**: use `data-*` attributes read with
@@ -107,31 +106,12 @@ Conventions to mirror:
 
 ## Animations
 
-- anime.js is a DOM library: it runs **only** in client-side code — never import or call it in the
-  frontmatter, which runs at build/server time with no DOM available.
-- Reusable animations (fade-ins, stagger, scroll-triggered...) live in `src/scripts/animations.ts`,
-  exported as functions (`fadeInOnScroll`, `staggerCards`...). Components import and call them from
-  their own `<script>` — they are not registered in any central file.
-- An animation that exists only for one specific component and is not reused can stay inline in
-  that component's `<script>`, without going through `animations.ts`.
-- Use the current ESM API: `import { animate, stagger } from "animejs";`. The legacy default-export
-  `anime({...})` call is obsolete — never generate that style.
+- There is no animation library. Keep press feedback, hover and simple fades in CSS.
+- Motion that can be interrupted or retargeted lives in a module under `src/scripts/`, with its calculations in
+  `src/lib/motion.ts`. It continues from the current position and velocity, and its loop stops at rest.
+- The bridge follows the range markers described in `.agents/decisions/0004-generated-illustration.md`.
 - Respect `prefers-reduced-motion` on load **and when it changes while the page is open**: read the
-  media query each time an animation starts and listen for its `change` event to finish the
-  animations already running.
-  ```ts
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  reducedMotion.addEventListener("change", () => reducedMotion.matches && finishRunningAnimations());
-  ```
-- animejs ships its own TS types: do **not** install `@types/animejs` (it targets the legacy API)
-  or hand-type what the library already types.
-- **Interruptible motion** (an element that can be retargeted while it is still moving: sliding
-  indicators, drag releases, toggles) needs a small spring of the project's own in `src/lib/`, not
-  animejs. Measured in Chromium with animejs 5.1.0: retargeting a running animation with
-  `composition: "blend"` keeps the position but loses the velocity (about 2600 px/s dropped to
-  nearly 0 at the switch), so the element visibly stalls. Never drive the same element with two
-  motion engines. Keep press feedback and fades in CSS.
-- If the project ends up with no animation that uses animejs, uninstall it.
+  media query each time a movement starts and listen for its `change` event to finish the running one.
 
 ## Content
 

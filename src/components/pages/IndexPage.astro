@@ -35,7 +35,13 @@ const { author, requirements, guide, stages, stagesLegend, summary, notes } = la
                 </TextLink>
             </p>
         </Intro>
-        <Illustration label={page.illustration} notes={notes} />
+        <Illustration label={page.illustration} notes={notes} animated />
         <Stages legend={stagesLegend} summary={summary} stages={stages} />
     </main>
 </Sheet>
+
+<script>
+    import { animateIllustration } from "../../scripts/illustration";
+
+    animateIllustration(document.querySelector("[data-illustration]")!, document.querySelector("fieldset")!);
+</script>

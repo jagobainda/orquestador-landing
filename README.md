@@ -5,7 +5,7 @@ Source of the landing page for [Orquestador](https://github.com/jagobainda/orque
 
 ## Stack
 
-Astro (static + per-route SSR) · Tailwind CSS · TypeScript strict · animejs ·
+Astro (static + per-route SSR) · Tailwind CSS · TypeScript strict ·
 Content Collections + Zod · `@astrojs/node` (standalone) · `@astrojs/sitemap` · Prettier ·
 Playwright + axe · GitHub Actions CI (build / end-to-end / type check / format / audit) · Dependabot.
 

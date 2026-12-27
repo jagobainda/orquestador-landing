@@ -135,6 +135,10 @@ const { legend, summary, stages } = Astro.props;
         background: var(--color-ink);
     }
 
+    :global([data-intro]) .knot {
+        background: var(--color-paper);
+    }
+
     :checked + label .knot {
         border-color: var(--color-sienna);
         background: var(--color-sienna);

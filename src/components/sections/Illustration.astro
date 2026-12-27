@@ -7,11 +7,20 @@ interface Props {
     label: string;
     notes?: CollectionEntry<"landing">["data"]["notes"];
     parts?: string[];
+    animated?: boolean;
 }
 
-const { label, notes, parts } = Astro.props;
+const { label, notes, parts, animated = false } = Astro.props;
 const names = Object.keys(compositions) as CompositionName[];
 ---
+
+{animated && <script is:inline>
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        const { dataset } = document.documentElement;
+        dataset.intro = "";
+        setTimeout(() => delete dataset.intro, 3000);
+    }
+</script>}
 
 <div class="slot">
     <div role="img" aria-label={label} data-illustration>
@@ -25,5 +34,9 @@ const names = Object.keys(compositions) as CompositionName[];
     .slot {
         position: relative;
         container-type: size;
+    }
+
+    :global([data-intro]) [data-illustration] {
+        opacity: 0;
     }
 </style>

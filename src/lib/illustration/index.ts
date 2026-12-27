@@ -22,13 +22,14 @@ interface Layer {
 }
 
 const LINES_PER_BATCH = 104;
+const LANDSCAPE_LINES = ["ground", "rocks"];
 const TRAM_CROSSING = { start: 4.48, end: 5 };
 
 const clip = (value: number) => Number(value.toFixed(3));
 
-function batchStrokes({ strokes }: Group) {
+function batchStrokes({ strokes, batches: minimum }: Group) {
     const perGroup = strokes.length > 60 ? 4 : 1;
-    const count = Math.max(perGroup, Math.round(strokes.length / LINES_PER_BATCH));
+    const count = Math.max(minimum, perGroup, Math.round(strokes.length / LINES_PER_BATCH));
     const batches = new Map<string, { slot: number; stroke: Group["strokes"][number] }>();
     strokes.forEach((stroke, i) => {
         const slot = Math.floor((i / strokes.length) * count);
@@ -80,7 +81,7 @@ function renderFog(id: string, { width, bleed, unit }: Site, y: number, height: 
 
 function landscapeLayer(groups: Group[], site: Site): Layer {
     const { width, height, margin, deck, unit } = site;
-    const [far, terrain] = groups;
+    const [far, ...near] = groups;
     const drawing = (group: Group) => group.washes.join("") + group.fills.join("") + renderStrokes(group, unit);
     const midFog = renderFog("fog-mid", site, deck - 110 * unit, (height - deck) / unit + 160, [
         [0, 0],
@@ -91,9 +92,9 @@ function landscapeLayer(groups: Group[], site: Site): Layer {
     return {
         name: "landscape",
         box: { x: -margin, y: 0, width: width + 2 * margin, height: Math.floor(height + 32 * unit) },
-        start: terrain.start,
-        end: terrain.end,
-        markup: `<g filter="url(#haze)">${drawing(far)}</g>${midFog}${drawing(terrain)}`,
+        start: near[0].start,
+        end: near[0].end,
+        markup: `<g filter="url(#haze)">${drawing(far)}</g>${midFog}${near.map(drawing).join("")}`,
     };
 }
 
@@ -126,6 +127,7 @@ export function drawScene(name: CompositionName, parts?: string[]) {
     const site = createSite(compositions[name]);
     drawLandscape(site);
     const landscapeGroups = [...site.groups];
+    const landscapeLines = landscapeGroups.filter(group => LANDSCAPE_LINES.includes(group.name));
     drawBridge(site);
     const bridgeGroups = site.groups.slice(landscapeGroups.length);
     const shown = parts ? bridgeGroups.filter(group => parts.includes(group.name)) : bridgeGroups;
@@ -138,8 +140,11 @@ export function drawScene(name: CompositionName, parts?: string[]) {
     return {
         width,
         height,
-        landscape: landscapeLayer(landscapeGroups, site),
+        landscape: landscapeLayer(
+            landscapeGroups.filter(group => !landscapeLines.includes(group)),
+            site,
+        ),
         washes: washLayers(bridgeGroups, site).filter(layer => !parts || parts.includes(layer.name)),
-        lines: `<g fill="none" stroke-linecap="round">${shown.map(group => renderGroup(group, site)).join("")}</g>${ground}`,
+        lines: `<g fill="none" stroke-linecap="round">${[...landscapeLines, ...shown].map(group => renderGroup(group, site)).join("")}</g>${ground}`,
     };
 }

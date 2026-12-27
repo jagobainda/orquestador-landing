@@ -10,4 +10,11 @@ version may produce different bytes for the same drawing.
 
 A single value from 0 to 5 describes the progress of the drawing, one unit per stage. Every element carries its range:
 `data-draw="start end length"` for strokes, `data-fade="start end"` for fills, washes and notes, and
-`data-travel="start end offset"` for the tram. Without a script the drawing is finished.
+`data-travel="start end offset"` for the tram. The terrain wash fades in, but its ground line and rocks are SVG strokes so
+that they are drawn. Without a script the drawing is finished.
+
+`src/scripts/illustration.ts` moves that value and `src/lib/motion.ts` calculates it: a 4.5 s entrance and, once a stage is
+chosen, a critically damped spring that starts from the current position and velocity and stops at its first contact with
+the stage. There is no animation library because one value drives everything and must keep its velocity when it is
+interrupted. An inline script sets `data-intro` on `<html>` to hide the drawing before the first paint, and removes it after
+3 seconds in case the module fails.

@@ -96,11 +96,13 @@ function drawGround(site: Site) {
         "#8e5530",
         0.42,
     );
+    group("ground", 0, 0.9, 8);
     for (let x = left; x < right; x += 90) {
         const points: Point[] = [];
         for (let px = x - 3; px <= x + 96; px += 11) points.push([px, groundAt(px)]);
         curve(points, "main", 0.7);
     }
+    group("strata", 0, 0.9);
     for (let x = left; x < right; x += between(2, 5)) {
         if (x > waterStart && x < waterEnd) continue;
         tick(x, groundAt(x) + 1, between(-2, 2), -between(2, 8) * u, "hair");
@@ -128,6 +130,8 @@ function drawGround(site: Site) {
 export function drawLandscape(site: Site) {
     drawFarForest(site);
     drawGround(site);
+    site.group("rocks", 0.4, 0.9);
     for (const [x, width] of site.rocks) drawRock(site, x, width);
+    site.group("pines", 0, 0.9);
     for (const [x, height] of site.pines) drawPine(site, x, site.groundAt(x) + 2, height, true);
 }

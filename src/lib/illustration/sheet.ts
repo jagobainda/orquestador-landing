@@ -15,6 +15,7 @@ export interface Group {
     name: string;
     start: number;
     end: number;
+    batches: number;
     strokes: Stroke[];
     fills: string[];
     washes: string[];
@@ -75,8 +76,8 @@ export function createSheet(seed: number) {
     const groups: Group[] = [];
     let current: Group;
 
-    const group = (name: string, start: number, end: number) => {
-        current = { name, start, end, strokes: [], fills: [], washes: [] };
+    const group = (name: string, start: number, end: number, batches = 1) => {
+        current = { name, start, end, batches, strokes: [], fills: [], washes: [] };
         groups.push(current);
     };
 
