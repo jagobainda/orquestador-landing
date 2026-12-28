@@ -25,7 +25,11 @@ reaches the cornice or the deck, and courses with alternate joints that run from
 falls from the arch to the voussoirs and to the wall, and only the watercolour varies from stone to stone, to keep the people
 in front. The inner joints open along those courses, and the pier axes of the plan are dashed to fall on the vertical joints.
 
-The icon is a piece of the same viaduct, cut by the frame because the work goes on, with the test tram in sienna off
+The test train is a steam locomotive because it has to be recognised at 20 px of height: a dark silhouette with a chimney, a
+dome, a cab and two light driving wheels, whose wheels do not turn because it would not be seen. It pulls fewer carriages in
+the narrower compositions, and it is drawn behind the reviewers.
+
+The icon is a piece of the same viaduct, cut by the frame because the work goes on, with a sienna carriage off
 centre. Its edges sit on whole pixels at 16 px.
 
 The stage radios are disabled in the HTML and hidden while they are, because without a script they would change nothing.

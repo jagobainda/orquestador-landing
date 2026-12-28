@@ -21,7 +21,7 @@ export interface Composition {
     rocks: Point[];
     pines: Point[];
     table: number;
-    tram: { x: number; cars: number };
+    train: { x: number; cars: number };
     reviews: number[];
     leaders: Leader[];
 }
@@ -81,7 +81,7 @@ export const compositions = {
             [1832, 160],
         ],
         table: 60,
-        tram: { x: 1500, cars: 2 },
+        train: { x: 1508, cars: 2 },
         reviews: [1.5, 6.5, 8.5, 14.5],
         leaders: [
             { from: [94, 181], to: [103, 210], start: 1.3 },
@@ -137,7 +137,7 @@ export const compositions = {
             [820, 120],
         ],
         table: 40,
-        tram: { x: 600, cars: 2 },
+        train: { x: 594, cars: 1 },
         reviews: [0.5, 2.5, 5.5, 7.5],
         leaders: [{ from: [562, 384], to: [533, 252], start: 4.4 }],
     },
@@ -189,7 +189,7 @@ export const compositions = {
             [710, 120],
         ],
         table: 24,
-        tram: { x: 456, cars: 1 },
+        train: { x: 448, cars: 0 },
         reviews: [0.5, 2.5, 5.5, 7.5],
         leaders: [
             { from: [62, 396], to: [85, 234], start: 4.4 },

@@ -7,6 +7,6 @@
         { "label": "Download", "href": "https://github.com/jagobainda/orquestador/releases/latest" },
         { "label": "View on GitHub", "href": "https://github.com/jagobainda/orquestador" }
     ],
-    "illustration": "Pencil drawing of a bridge across a valley. On the left bank you hand one task to the orchestrator. Dozens of workers build one great arched viaduct, each of its four parts labelled Claude, Codex, Antigravity or Kimi as one possible team. In every part, a reviewer from another model checks the work with a plumb line, and a test tram has crossed to the right bank as one tested result.",
+    "illustration": "Pencil drawing of a bridge across a valley. On the left bank you hand one task to the orchestrator. Dozens of workers build one great arched viaduct, each of its four parts labelled Claude, Codex, Antigravity or Kimi as one possible team. In every part, a reviewer from another model checks the work with a plumb line, and a test steam train has crossed to the right bank as one tested result.",
     "ogImageAlt": "Orquestador. One task in Claude Code, a crew of models builds it. Pencil drawing of one great arched viaduct whose four parts are built in parallel by Claude, Codex, Antigravity and Kimi."
 }

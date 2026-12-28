@@ -13,8 +13,9 @@ The people are the heaviest repeated element, so `figures.ts` defines each pose 
 
 A single value from 0 to 5 describes the progress of the drawing, one unit per stage. Every element carries its range:
 `data-draw="start end length"` for strokes, `data-fade="start end"` for fills, washes and notes, and
-`data-travel="start end offset"` for the tram. The terrain wash fades in, but its ground line and rocks are SVG strokes so
-that they are drawn. Without a script the drawing is finished.
+`data-travel="start end offset"` for the train. The train also carries a `data-steam` plume, whose opacity follows the
+progress of the crossing and is 0 at both ends, so that the finished drawing is the same with and without a script. The
+terrain wash fades in, but its ground line and rocks are SVG strokes so that they are drawn. Without a script the drawing is finished.
 
 `src/scripts/illustration.ts` moves that value and `src/lib/motion.ts` calculates it: a 4.5 s entrance and, once a stage is
 chosen, a critically damped spring that starts from the current position and velocity and stops at its first contact with

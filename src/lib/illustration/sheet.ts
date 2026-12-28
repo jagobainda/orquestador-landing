@@ -156,3 +156,5 @@ export function createSheet(seed: number) {
 
 export const path = (strings: TemplateStringsArray, ...values: number[]) =>
     String.raw({ raw: strings }, ...values.map(fixed));
+
+export const outline = (points: Point[]) => `M${points.map(([x, y]) => path`${x} ${y}`).join("L")}Z`;

@@ -24,7 +24,7 @@ interface Layer {
 
 const LINES_PER_BATCH = 104;
 const LANDSCAPE_LINES = ["ground", "rocks"];
-const TRAM_CROSSING = { start: 4.48, end: 5 };
+const TRAIN_CROSSING = { start: 4.48, end: 5 };
 
 const clip = (value: number) => Number(value.toFixed(3));
 
@@ -58,13 +58,13 @@ function renderStrokes(group: Group, unit: number) {
         .join("");
 }
 
-function renderGroup(group: Group, { unit, banks, tram }: Site) {
+function renderGroup(group: Group, { unit, banks, train }: Site) {
     const span = group.end - group.start;
     const fade = `${clip(group.start + span * 0.3)} ${clip(group.start + span * 0.65)}`;
     const fills = group.fills.length ? `<g data-fade="${fade}">${group.fills.join("")}</g>` : "";
     const travel =
-        group.name === "tram"
-            ? ` data-travel="${TRAM_CROSSING.start} ${TRAM_CROSSING.end} ${clip(banks[0] + 26 * unit - tram.x)}"`
+        group.name === "train"
+            ? ` data-travel="${TRAIN_CROSSING.start} ${TRAIN_CROSSING.end} ${clip(banks[0] + 26 * unit - train.x)}"`
             : "";
     return `<g data-part="${group.name}"${travel}>${fills}${renderStrokes(group, unit)}</g>`;
 }

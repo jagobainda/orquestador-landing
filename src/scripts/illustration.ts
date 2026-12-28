@@ -36,8 +36,10 @@ function prepareFade(element: HTMLElement | SVGElement) {
 
 function prepareTravel(group: SVGGElement) {
     const [start, end, offset] = numbers(group.dataset.travel);
+    const steam = group.querySelector("[data-steam]")!;
     return overRange(start, end, progress => {
         group.setAttribute("transform", `translate(${offset * (1 - progress)} 0)`);
+        steam.setAttribute("opacity", `${4 * progress * (1 - progress)}`);
     });
 }
 

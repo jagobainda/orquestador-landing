@@ -8,6 +8,7 @@ import { auditLayout, openAtRest } from "./layout";
 const SETTLE_TIME = 2300;
 const PHONE = { width: 360, height: 740 };
 const drawing = (page: Page) => page.locator("[data-illustration]").first();
+const steam = (page: Page) => page.locator("[data-scene]:visible [data-steam]");
 const radio = (page: Page, stage: number) => page.getByRole("radio").nth(stage - 1);
 
 async function expectChosen(page: Page, stage: number) {
@@ -31,6 +32,23 @@ test("the entrance draws the bridge and leaves no stage chosen", async ({ page }
     await expectSettled(page, LAST_STAGE);
     await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
     await expect(drawing(page)).toHaveAttribute("aria-label", index.illustration);
+});
+
+test("the train steams while it crosses, in both directions, and never at rest", async ({ page }) => {
+    const opacity = async () => Number(await steam(page).getAttribute("opacity"));
+    await openPaused(page);
+    expect(await opacity()).toBe(0);
+    await runUntil(page, 4.75);
+    expect(await opacity()).toBeGreaterThan(0.5);
+    await page.clock.runFor(1000);
+    await expectSettled(page, LAST_STAGE);
+    expect(await opacity()).toBe(0);
+    await radio(page, 4).check();
+    await page.clock.runFor(100);
+    expect(await opacity()).toBeGreaterThan(0);
+    await page.clock.runFor(SETTLE_TIME);
+    await expectSettled(page, 4);
+    expect(await opacity()).toBe(0);
 });
 
 test("the keyboard chooses the five stages", async ({ page }) => {
@@ -243,6 +261,7 @@ test.describe("without JavaScript", () => {
             await page.goto("/");
             await expect(drawing(page)).toHaveCSS("opacity", "1");
             await expectSettled(page, LAST_STAGE);
+            await expect(steam(page)).toHaveAttribute("opacity", "0");
             await expect(page.locator("input:visible")).toHaveCount(0);
             await expect(page.locator("fieldset p:visible")).toHaveText(texts);
         });

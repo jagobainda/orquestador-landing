@@ -2,8 +2,9 @@ import type { Point } from "./compositions.ts";
 import { drawCrews, personHeight } from "./crews.ts";
 import { drawPerson } from "./figures.ts";
 import { ABUTMENT, arcadeOf, buildTime, CORNICE, DECK, GAP } from "./arcade.ts";
-import { INK, INK_2, PAPER, RUST, SIENNA, path } from "./sheet.ts";
+import { INK, INK_2, PAPER, RUST, SIENNA, outline, path } from "./sheet.ts";
 import type { Site } from "./site.ts";
+import { drawTrain } from "./train.ts";
 
 const REVIEWER = 1.3;
 const OPEN_COURSES = 3;
@@ -125,11 +126,9 @@ function drawAbutment({ deck, unit: u, groundAt, line, fill, wash }: Site, from:
 }
 
 function drawTrack({ deck, unit: u, line }: Site, from: number, to: number) {
-    line(from, deck - 2 * u, to, deck - 2 * u, "main", 2, 0.3);
-    for (let x = from; x < to; x += 9 * u) line(x, deck - 1.5 * u, x + 1, deck + 3 * u, "thin", 0, 0.2);
+    line(from, deck, to, deck, "main", 2, 0.3);
+    for (let x = from; x < to; x += 9 * u) line(x, deck + 0.5 * u, x + 1, deck + 4 * u, "thin", 0, 0.2);
 }
-
-const outline = (points: Point[]) => `M${points.map(([x, y]) => path`${x} ${y}`).join("L")}Z`;
 
 function washStones({ random, wash }: Site, stones: Point[][]) {
     const tinted = STONE_TINTS.map((): string[] => []);
@@ -293,31 +292,6 @@ function drawJoints(site: Site) {
     for (const x of joints) dot(x, deck + (DECK * u) / 2, 2.4 * u, PAPER, 1, 0.8);
 }
 
-function drawTram(site: Site) {
-    const { tram, deck, unit: u, people, line, fill, dot, group } = site;
-    const size = u * people;
-    const [car, height, gap] = [44 * size, 24 * size, 4 * size];
-    const bottom = deck - 4 * size;
-    const top = bottom - height;
-    const first = tram.x - (tram.cars * (car + gap) - gap) / 2;
-    group("tram", 4.38, 4.48);
-    for (let i = 0; i < tram.cars; i++) {
-        const left = first + i * (car + gap);
-        const right = left + car;
-        if (i) line(left - gap, bottom - 3 * size, left, bottom - 3 * size, "main", 0, 0.2);
-        fill(path`M${left} ${top}H${right}V${bottom}H${left}Z`, PAPER, 0.96);
-        line(left, top, right, top, "strong", 2, 0.3);
-        line(left, bottom, right, bottom, "strong", 1, 0.3);
-        line(left, top, left, bottom, "main", 1, 0.2);
-        line(right, top, right, bottom, "main", 1, 0.2);
-        for (let pane = 0; pane < 3; pane++) {
-            const x = left + (4 + pane * 13) * size;
-            fill(path`M${x} ${top + 5 * size}h${10 * size}v${9 * size}h${-10 * size}Z`, "#e3b77e", 0.9, 0.6);
-        }
-        for (const t of [0.2, 0.8]) dot(left + car * t, bottom + 1.6 * size, 3 * size, INK, 0.9);
-    }
-}
-
 function drawReview(site: Site) {
     const { banks, reviews, deck, unit: u, groundAt, line, fill, group } = site;
     const { bay, topOf } = arcadeOf(site);
@@ -349,6 +323,6 @@ export function drawBridge(site: Site) {
     drawCrews(site);
     drawLeaders(site);
     drawJoints(site);
-    drawTram(site);
+    drawTrain(site);
     drawReview(site);
 }
