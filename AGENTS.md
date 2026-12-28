@@ -23,7 +23,7 @@ editing a file. Simplify unclear code. Record non-obvious decisions in short Eng
 
 ## Commands
 
-Use Node 24 and `npm ci`. Run `npm run dev` locally and `npm run format` to apply Prettier.
+Use Node 26 and `npm ci`. Run `npm run dev` locally and `npm run format` to apply Prettier.
 Before pushing, run `npm run format:check`, `npm run typecheck`, `npm run build`,
 `npm run test:e2e` and `npm audit --audit-level=high`. Use `npm run preview` to inspect the build.
 
