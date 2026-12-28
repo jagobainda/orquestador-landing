@@ -259,7 +259,7 @@ function drawPart(site: Site, part: number) {
         if (tier) drawWalkway(site, part, tier);
     }
     const { end } = buildTime(part, 0, site);
-    group(`deck${part}`, end - 0.14, end + 0.05);
+    group(`deck${part}`, end - 0.14, Math.min(4, end + 0.05));
     fill(path`M${from} ${deck}H${to}V${deck + DECK * u}H${from}Z`, INK, 0.72);
     line(from, deck, to, deck, "strong", 1, 0.4);
     line(from, deck + DECK * u, to, deck + DECK * u, "main", 1, 0.4);

@@ -86,7 +86,9 @@ export function arcadeOf({ banks, bays, joints, tiers, deck, unit: u, groundAt }
     const courseAt = (pier: number, tier: number, row: number, low: number, high: number) => {
         const axis = banks[0] + pier * bay;
         const { top, course } = wallOf(tier);
-        const [leftOpen, rightOpen] = [pier - 1, pier].map(index => openingAt(index, tier).arch.length > 0);
+        const [leftOpen, rightOpen] = [pier - 1, pier].map(
+            index => index >= 0 && index < count && openingAt(index, tier).arch.length > 0,
+        );
         const clamp = (offset: number, y: number) => {
             const edge = wallEdge(y, tier);
             const [left, right] = [leftOpen ? edge : bay / 2, rightOpen ? edge : bay / 2];
@@ -115,10 +117,11 @@ export function arcadeOf({ banks, bays, joints, tiers, deck, unit: u, groundAt }
                 const side = (end: number) =>
                     levels.map((y, i): Point => {
                         const x = axis + widths[i][end];
-                        return [x, Math.min(y, floor(x))];
+                        return [x, Math.max(top, Math.min(y, floor(x)))];
                     });
                 return [...side(0), ...side(1).toReversed()];
-            });
+            })
+            .filter(stone => stone.some(([x, y]) => y < floor(x)));
         return {
             lines: [...beds, ...joints].filter(points => points.length > 2).map(points => [points[0], points.at(-1)!]),
             stones,

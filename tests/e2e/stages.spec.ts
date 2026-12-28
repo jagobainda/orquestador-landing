@@ -225,42 +225,46 @@ test("reduced motion shows the finished drawing and changes stage at once", asyn
     await expectSettled(page, 2);
 });
 
-test("turning on reduced motion halfway finishes the movement", async ({ page }) => {
-    await openPaused(page);
-    await runUntil(page, 1);
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(page.locator("[data-reached]")).toHaveCount(LAST_STAGE);
-    await expectSettled(page, LAST_STAGE);
+for (const from of [1, 4.6]) {
+    test(`turning on reduced motion at ${from} finishes the movement`, async ({ page }) => {
+        await openPaused(page);
+        await runUntil(page, from);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await expect(page.locator("[data-reached]")).toHaveCount(LAST_STAGE);
+        await expectSettled(page, LAST_STAGE);
 
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await radio(page, 1).check();
-    await page.clock.runFor(200);
-    expect((await progress(page)).max).toBeGreaterThan(1.5);
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(page.locator("[data-reached]")).toHaveCount(1);
-    await expectSettled(page, 1);
-});
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await radio(page, 1).check();
+        await page.clock.runFor(200);
+        expect((await progress(page)).max).toBeGreaterThan(1.5);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await expect(page.locator("[data-reached]")).toHaveCount(1);
+        await expectSettled(page, 1);
+    });
+}
 
-test("rotating halfway keeps the progress, the stage and the focus", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await openPaused(page);
-    await runUntil(page, 1);
-    await radio(page, 4).focus();
-    await page.keyboard.press("Space");
-    await page.clock.runFor(200);
-    const before = await progress(page);
-    await page.setViewportSize({ width: 844, height: 390 });
-    await expect(page.locator('[data-scene="mid"]')).toBeVisible();
-    await expect(async () => {
-        const after = await progress(page);
-        expect(after.min).toBeLessThanOrEqual(before.max + 0.01);
-        expect(after.max).toBeGreaterThanOrEqual(before.min - 0.01);
-    }).toPass();
-    await expectChosen(page, 4);
-    await expect(radio(page, 4)).toBeFocused();
-    await page.clock.runFor(SETTLE_TIME);
-    await expectSettled(page, 4);
-});
+for (const from of [1, 4.6]) {
+    test(`rotating at ${from} keeps the progress, the stage and the focus`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await openPaused(page);
+        await runUntil(page, from);
+        await radio(page, 4).focus();
+        await page.keyboard.press("Space");
+        await page.clock.runFor(200);
+        const before = await progress(page);
+        await page.setViewportSize({ width: 844, height: 390 });
+        await expect(page.locator('[data-scene="mid"]')).toBeVisible();
+        await expect(async () => {
+            const after = await progress(page);
+            expect(after.min).toBeLessThanOrEqual(before.max + 0.01);
+            expect(after.max).toBeGreaterThanOrEqual(before.min - 0.01);
+        }).toPass();
+        await expectChosen(page, 4);
+        await expect(radio(page, 4)).toBeFocused();
+        await page.clock.runFor(SETTLE_TIME);
+        await expectSettled(page, 4);
+    });
+}
 
 test("the finished drawing appears if its script does not run", async ({ page }) => {
     await page.route("/", async route => {
