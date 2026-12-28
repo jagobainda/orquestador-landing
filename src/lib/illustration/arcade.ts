@@ -9,7 +9,7 @@ const COURSES = 4;
 const RING = 8;
 const LOWER_RING = 6;
 const PIER = 0.17;
-const PART_ENDS = [3.9, 3.84, 3.94, 3.87];
+const PART_ENDS = [3.98, 3.94, 4, 3.96];
 
 export function buildTime(part: number, tier: number, { tiers }: Site) {
     const end = PART_ENDS[part];

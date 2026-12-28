@@ -1,11 +1,11 @@
 import { drawBridge } from "./bridge.ts";
-import { compositions, type CompositionName } from "./compositions.ts";
+import { compositions, noteEnd, type CompositionName } from "./compositions.ts";
 import { figureDefinitions } from "./figures.ts";
 import { drawLandscape } from "./landscape.ts";
 import { type Group, PAPER, path } from "./sheet.ts";
 import { createSite, type Site } from "./site.ts";
 
-export { compositions, type CompositionName };
+export { compositions, noteEnd, type CompositionName };
 
 interface Box {
     x: number;
@@ -24,7 +24,7 @@ interface Layer {
 
 const LINES_PER_BATCH = 104;
 const LANDSCAPE_LINES = ["ground", "rocks"];
-const TRAIN_CROSSING = { start: 4.48, end: 5 };
+const TRAIN_CROSSING = { start: 4.12, end: 5 };
 
 const clip = (value: number) => Number(value.toFixed(3));
 
@@ -64,7 +64,7 @@ function renderGroup(group: Group, { unit, banks, train }: Site) {
     const fills = group.fills.length ? `<g data-fade="${fade}">${group.fills.join("")}</g>` : "";
     const travel =
         group.name === "train"
-            ? ` data-travel="${TRAIN_CROSSING.start} ${TRAIN_CROSSING.end} ${clip(banks[0] + 26 * unit - train.x)}"`
+            ? ` data-travel="${TRAIN_CROSSING.start} ${TRAIN_CROSSING.end} ${clip(banks[0] + 40 * unit - train.x)}"`
             : "";
     return `<g data-part="${group.name}"${travel}>${fills}${renderStrokes(group, unit)}</g>`;
 }

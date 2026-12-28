@@ -3,10 +3,11 @@ export interface Motion {
     velocity: number;
 }
 
-const INTRO_TIMES = [0, 0.55, 1.15, 1.6, 3.1, 4.5];
+const INTRO_TIMES = [0, 0.55, 1.15, 1.6, 3.1, 5.7];
 const STIFFNESS = 5;
 
 export const LAST_STAGE = INTRO_TIMES.length - 1;
+export const INTRO_SECONDS = INTRO_TIMES[LAST_STAGE];
 
 export const rest = (position: number): Motion => ({ position, velocity: 0 });
 

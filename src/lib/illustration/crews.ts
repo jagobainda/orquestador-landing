@@ -209,7 +209,7 @@ export function drawCrews(site: Site) {
     const plan = works[site.name];
     for (const part of [0, 1, 2, 3]) {
         for (let tier = tiers.length; tier >= 0; tier--) {
-            const { start } = tier ? buildTime(part, tier - 1, site) : { start: 3.74 };
+            const { start } = tier ? buildTime(part, tier - 1, site) : { start: 3.76 };
             group(`crew${part}tier${tier}`, start + 0.04, start + 0.24);
             for (const [task, position, floor, ...options] of plan) {
                 if (floor === tier && Math.floor(position / bays) === part) crew[task](position, tier, ...options);

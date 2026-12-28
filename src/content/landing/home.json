@@ -47,10 +47,10 @@
                 "text": "every part reviewed<br />by another model",
                 "x": 1458,
                 "y": 524,
-                "start": 4.4,
+                "start": 4.22,
                 "kind": "review"
             },
-            { "text": "one tested<br />result", "x": 1500, "y": 206, "start": 4.85 }
+            { "text": "one tested<br />result", "x": 1500, "y": 206, "start": 4.92 }
         ],
         "mid": [
             { "text": "one task", "x": 38, "y": 116, "start": 0.9 },
@@ -59,8 +59,14 @@
             { "text": "Codex", "x": 266, "y": 81, "start": 2.3, "kind": "name" },
             { "text": "Antigravity", "x": 382, "y": 81, "start": 2.4, "kind": "name" },
             { "text": "Kimi", "x": 498, "y": 81, "start": 2.5, "kind": "name" },
-            { "text": "every part reviewed<br />by another model", "x": 570, "y": 424, "start": 4.4, "kind": "review" },
-            { "text": "one tested<br />result", "x": 598, "y": 116, "start": 4.85 }
+            {
+                "text": "every part reviewed<br />by another model",
+                "x": 570,
+                "y": 424,
+                "start": 4.22,
+                "kind": "review"
+            },
+            { "text": "one tested<br />result", "x": 598, "y": 116, "start": 4.92 }
         ],
         "tall": [
             { "text": "task", "x": 34, "y": 126, "start": 0.9 },
@@ -73,10 +79,10 @@
                 "text": "each part<br />reviewed by<br />another model",
                 "x": 78,
                 "y": 480,
-                "start": 4.4,
+                "start": 4.22,
                 "kind": "review"
             },
-            { "text": "tested<br />result", "x": 432, "y": 352, "start": 4.85 }
+            { "text": "tested<br />result", "x": 432, "y": 352, "start": 4.92 }
         ]
     }
 }

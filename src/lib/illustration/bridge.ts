@@ -1,4 +1,4 @@
-import type { Point } from "./compositions.ts";
+import { noteEnd, type Point } from "./compositions.ts";
 import { drawCrews, personHeight } from "./crews.ts";
 import { drawPerson } from "./figures.ts";
 import { ABUTMENT, arcadeOf, buildTime, CORNICE, DECK, GAP } from "./arcade.ts";
@@ -276,7 +276,8 @@ function drawJoints(site: Site) {
     const { banks, joints, deck, unit: u, people, random, line, fill, dot, group } = site;
     const { bay, courseAt } = arcadeOf(site);
     const rail = deck - 11 * u * people;
-    group("joints", 4, 4.3);
+    group("joints", 4, 4.12);
+    line(banks[0] - 6, rail, banks[1] + 6, rail, "thin", 3, 0.4);
     for (const x of joints.slice(1, -1)) {
         for (let row = OPEN_COURSES - 1; row >= 0; row--) {
             const { stones, lines } = courseAt(Math.round((x - banks[0]) / bay), 0, row, -bay / 4, bay / 4);
@@ -288,7 +289,6 @@ function drawJoints(site: Site) {
         line(x - GAP * u, deck + DECK * u, x + GAP * u, deck + DECK * u, "main", 3, 0.3);
     }
     for (let x = banks[0]; x <= banks[1]; x += 12 * u) line(x, deck, x, rail, "hair", 0.5, 0.2);
-    line(banks[0] - 6, rail, banks[1] + 6, rail, "thin", 3, 0.4);
     for (const x of joints) dot(x, deck + (DECK * u) / 2, 2.4 * u, PAPER, 1, 0.8);
 }
 
@@ -299,7 +299,7 @@ function drawReview(site: Site) {
     reviews.forEach((position, part) => {
         const x = banks[0] + position * bay;
         const bob = Math.min(topOf(1), groundAt(x)) - 34 * u;
-        group(`review${part}`, 4.15 + part * 0.08, 4.4 + part * 0.08);
+        group(`review${part}`, 4 + part * 0.04, 4.12 + part * 0.04);
         drawPerson(site, x - height * 0.32, deck, height, "reach", RUST);
         line(x, deck - height * 0.57, x, bob, "rust", 0, 0.15);
         fill(path`M${x - 5 * u} ${bob}h${10 * u}l${-5 * u} ${14 * u}Z`, RUST, 1);
@@ -308,7 +308,7 @@ function drawReview(site: Site) {
 
 function drawLeaders({ leaders, line, dot, group }: Site) {
     leaders.forEach(({ from, to, start }, i) => {
-        group(`leader${i}`, start, start + 0.15);
+        group(`leader${i}`, start, noteEnd(start));
         line(...from, ...to, "thin", 0, 0.8);
         dot(...to, 2, INK_2, 0.9);
     });

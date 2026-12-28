@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import tooth from "../../assets/illustration/tooth.webp";
-import { compositions, type CompositionName } from "../../lib/illustration";
+import { compositions, noteEnd, type CompositionName } from "../../lib/illustration";
 
 interface Layer {
     sources: { type: string; srcset: string }[];
@@ -45,7 +45,7 @@ const EMPTY_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
         <span
             class:list={["note", kind !== "note" && kind]}
             style={`left: ${(x / width) * 100}%; top: ${(y / height) * 100}%`}
-            data-fade={`${start} ${start + 0.15}`}
+            data-fade={`${start} ${noteEnd(start)}`}
             set:html={text}
         />
     ))}

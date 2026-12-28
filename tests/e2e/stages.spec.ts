@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import home from "../../src/content/landing/home.json" with { type: "json" };
 import index from "../../src/content/pages/index.json" with { type: "json" };
-import { introAt, LAST_STAGE, rest, springStep } from "../../src/lib/motion";
+import { INTRO_SECONDS, introAt, LAST_STAGE, rest, springStep } from "../../src/lib/motion";
 import { expectPosition, openPaused, progress, runUntil } from "./drawing";
 import { auditLayout, openAtRest } from "./layout";
 
@@ -28,10 +28,31 @@ test("the entrance draws the bridge and leaves no stage chosen", async ({ page }
     await expectPosition(page, 0);
     await runUntil(page, 2);
     await expect(page.locator("[data-reached]")).toHaveCount(2);
-    await page.clock.runFor(4500);
+    await page.clock.runFor(INTRO_SECONDS * 1000);
     await expectSettled(page, LAST_STAGE);
     await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
     await expect(drawing(page)).toHaveAttribute("aria-label", index.illustration);
+});
+
+test("something moves at every moment from the building of the parts to the end", async ({ page }) => {
+    await openAtRest(page, "/");
+    const pauses = await page.locator("[data-scene]").evaluateAll(scenes =>
+        scenes.map(scene => {
+            const ranges = [
+                ...scene.querySelectorAll<HTMLElement | SVGElement>("[data-draw], [data-fade], [data-travel]"),
+            ]
+                .map(({ dataset }) => (dataset.draw ?? dataset.fade ?? dataset.travel!).split(" ").map(Number))
+                .sort(([a], [b]) => a - b);
+            const empty: string[] = [];
+            let reached = 3;
+            for (const [start, end] of [...ranges, [5, 5]]) {
+                if (start > reached) empty.push(`${reached}-${start}`);
+                reached = Math.max(reached, end);
+            }
+            return [scene.getAttribute("data-scene"), empty];
+        }),
+    );
+    expect(Object.fromEntries(pauses)).toEqual({ wide: [], mid: [], tall: [] });
 });
 
 test("the train steams while it crosses, in both directions, and never at rest", async ({ page }) => {
@@ -93,10 +114,15 @@ test("each stage replaces the summary and fits on a small phone", async ({ page 
     }
 });
 
-for (const stage of [1, 5]) {
-    test(`choosing stage ${stage} interrupts the entrance without a jump`, async ({ page }) => {
+for (const { stage, from } of [
+    { stage: 1, from: 2.2 },
+    { stage: 5, from: 2.2 },
+    { stage: 3, from: 4.6 },
+    { stage: 5, from: 4.6 },
+]) {
+    test(`choosing stage ${stage} at ${from} interrupts the entrance without a jump`, async ({ page }) => {
         await openPaused(page);
-        await runUntil(page, 2.2);
+        await runUntil(page, from);
         const before = await progress(page);
         await radio(page, stage).check();
         await expectChosen(page, stage);
@@ -149,7 +175,7 @@ test("quick changes of direction keep the speed and end at the last stage", asyn
 });
 
 test("the spring stops at the stage from any moment of the entrance", () => {
-    for (let time = 0; time <= 4.5; time += 0.05) {
+    for (let time = 0; time <= INTRO_SECONDS; time += 0.05) {
         for (const target of [1, 2, 3, 4, 5]) {
             let motion = introAt(time);
             const side = Math.sign(motion.position - target);
