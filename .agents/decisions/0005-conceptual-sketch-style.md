@@ -20,6 +20,11 @@ floor, a scaffold, a ladder or the ground, and each part has one reviewer, large
 `rust`, who holds a plumb line down an arch left free of crews. Until the last stage the deck and the masonry are open at the
 three inner joints, so that building and checking look different.
 
+The stone is drawn as it would be cut, so that no arch looks like a single piece: a ring of voussoirs with a keystone that
+reaches the cornice or the deck, and courses with alternate joints that run from bay to bay and stop at the ring. Line weight
+falls from the arch to the voussoirs and to the wall, and only the watercolour varies from stone to stone, to keep the people
+in front. The inner joints open along those courses, and the pier axes of the plan are dashed to fall on the vertical joints.
+
 The icon is a piece of the same viaduct, cut by the frame because the work goes on, with the test tram in sienna off
 centre. Its edges sit on whole pixels at 16 px.
 

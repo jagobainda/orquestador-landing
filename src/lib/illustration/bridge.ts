@@ -1,11 +1,18 @@
 import type { Point } from "./compositions.ts";
 import { drawCrews, personHeight } from "./crews.ts";
 import { drawPerson } from "./figures.ts";
-import { arcadeOf, buildTime, CORNICE, DECK, GAP } from "./arcade.ts";
+import { ABUTMENT, arcadeOf, buildTime, CORNICE, DECK, GAP } from "./arcade.ts";
 import { INK, INK_2, PAPER, RUST, SIENNA, path } from "./sheet.ts";
 import type { Site } from "./site.ts";
 
 const REVIEWER = 1.3;
+const OPEN_COURSES = 3;
+const CLOSING = ["#e2ccb1", "#dcc3a4", "#e6d3bb"];
+const STONE_TINTS: [color: string, opacity: number][] = [
+    ["#b07a4c", 0.24],
+    [RUST, 0.14],
+    ["#8a7a66", 0.18],
+];
 
 const theodolite = ({ table, unit, people, deck }: Site) => ({
     x: table + 58 * people * unit,
@@ -54,9 +61,9 @@ function drawLead(site: Site) {
 }
 
 function drawPlan(site: Site) {
-    const { width, bleed, banks, bays, joints, deck, unit: u, dimension, tiers, groundAt, line, curve, group } = site;
+    const { width, bleed, banks, bays, joints, deck, unit: u, dimension, tiers, line, curve, group } = site;
     const { x: sightX, y: sightY } = theodolite(site);
-    const { bay, count, topOf, openingAt } = arcadeOf(site);
+    const { bay, count, topOf, floorAt, wallOf, openingAt } = arcadeOf(site);
     const [start, end] = banks;
     const dimensionY = deck - dimension;
     const guide = (x1: number, y1: number, x2: number, y2: number, jitter = 0.4) =>
@@ -70,7 +77,7 @@ function drawPlan(site: Site) {
     line(start, dimensionY, end, dimensionY, "thin", 8, 0.5);
     for (const x of joints) {
         line(x - 5, dimensionY + 5, x + 5, dimensionY - 5, "main", 0, 0.2);
-        for (let y = dimensionY - 10; y < groundAt(x) + 12 * u; y += 22) {
+        for (let y = dimensionY - 10; y < deck; y += 22) {
             guide(x, y, x, y + 13, 0.2);
             guide(x, y + 16.5, x, y + 18, 0);
         }
@@ -80,7 +87,7 @@ function drawPlan(site: Site) {
     for (const tier of tiers.keys()) {
         for (let i = 0; i < count; i++) {
             const { center, left, right, spring, arch } = openingAt(i, tier);
-            if (arch.length < 3) continue;
+            if (!arch.length) continue;
             if (tier) guide(center - bay / 2, topOf(tier), center + bay / 2, topOf(tier), 0.3);
             if (tier || i % bays !== 1) curve(arch, "guide", 0.3);
             else {
@@ -93,7 +100,15 @@ function drawPlan(site: Site) {
             }
         }
     }
-    for (let x = start + bay; x < end - 1; x += bay) guide(x, deck, x, groundAt(x), 0.3);
+    for (let i = 1; i < count; i++) {
+        const x = start + i * bay;
+        for (const tier of tiers.keys()) {
+            const { top, course } = wallOf(tier);
+            for (let y = top; y < floorAt(x, tier + 1) - 2; y += 2 * course) {
+                guide(x, y, x, Math.min(y + course, floorAt(x, tier + 1)), 0.2);
+            }
+        }
+    }
 }
 
 function drawAbutment({ deck, unit: u, groundAt, line, fill, wash }: Site, from: number, to: number) {
@@ -114,12 +129,67 @@ function drawTrack({ deck, unit: u, line }: Site, from: number, to: number) {
     for (let x = from; x < to; x += 9 * u) line(x, deck - 1.5 * u, x + 1, deck + 3 * u, "thin", 0, 0.2);
 }
 
+const outline = (points: Point[]) => `M${points.map(([x, y]) => path`${x} ${y}`).join("L")}Z`;
+
+function washStones({ random, wash }: Site, stones: Point[][]) {
+    const tinted = STONE_TINTS.map((): string[] => []);
+    for (const stone of stones) tinted[Math.floor(random() * (STONE_TINTS.length + 1))]?.push(outline(stone));
+    tinted.forEach((outlines, i) => {
+        if (outlines.length) wash(outlines.join(""), ...STONE_TINTS[i], "wash-fine");
+    });
+}
+
+function drawWall(site: Site, index: number, tier: number) {
+    const { bays, tiers, line } = site;
+    const { bay, count, wallOf, insetAt, courseAt } = arcadeOf(site);
+    const seam = (pier: number, row: number) =>
+        tier === 0 && row < OPEN_COURSES && pier % count ? bay / 4 : insetAt(pier);
+    const isLast = (index + 1) % bays === 0;
+    const courses = Array.from({ length: Math.ceil(tiers[tier] / wallOf(tier).course) }, (_, row) => [
+        courseAt(index, tier, row, index % bays ? -bay / 2 : seam(index, row), bay / 2),
+        ...(isLast ? [courseAt(index + 1, tier, row, -bay / 2, -seam(index + 1, row))] : []),
+    ]).flat();
+    for (const { lines } of courses) for (const [from, to] of lines) line(...from, ...to, "hair", 0, 0.25);
+    washStones(
+        site,
+        courses.flatMap(({ stones }) => stones),
+    );
+}
+
+function drawArch(site: Site, index: number, tier: number) {
+    const { line, curve } = site;
+    const { bay, wallOf, insetAt, openingAt, voussoirsAt } = arcadeOf(site);
+    const { spring, outer } = wallOf(tier);
+    const { center, arc, arch } = openingAt(index, tier);
+    const voussoirs = voussoirsAt(index, tier);
+    const cuts = voussoirs.slice(1).map(({ sides, isKey }, i) => (isKey ? sides[0] : voussoirs[i].sides[1]));
+    for (const cut of cuts) if (cut.length) line(...cut[0], ...cut[1], "thin", 0, 0.15);
+    const crown = voussoirs.findIndex(({ isKey }) => isKey) / voussoirs.length;
+    const [leftMeeting, rightMeeting] = [index, index + 1].map(pier =>
+        Math.acos(Math.min(1, (bay / 2 - insetAt(pier)) / outer)),
+    );
+    const cusp = spring - Math.sin(leftMeeting) * outer;
+    const axis = center - bay / 2 + insetAt(index);
+    if (spring - cusp > 2 && site.groundAt(axis) > spring) line(axis, cusp, axis, spring, "thin", 0, 0.15);
+    curve(arch, "strong", 0.3);
+    for (const [from, to] of [
+        [leftMeeting, crown * Math.PI],
+        [(1 - crown) * Math.PI, Math.PI - rightMeeting],
+    ]) {
+        const extrados = arc(outer, from, to, 6);
+        if (extrados.length) curve(extrados, "main", 0.2);
+    }
+    const pieces = voussoirs.filter(({ sides: [from, to] }) => from.length && to.length);
+    const piece = ({ sides: [from, to] }: (typeof voussoirs)[number]) => [...from, ...to.toReversed()];
+    washStones(site, pieces.filter(({ isKey }) => !isKey).map(piece));
+    for (const key of pieces.filter(({ isKey }) => isKey)) site.wash(outline(piece(key)), RUST, 0.4, "wash-fine");
+}
+
 function drawBay(site: Site, index: number, tier: number) {
-    const { joints, unit: u, random, between, line, curve, wash } = site;
-    const { bay, notch, topOf, openingAt, floorAt } = arcadeOf(site);
+    const { joints, unit: u, between, line, curve, wash } = site;
+    const { bay, topOf, wallOf, openingAt, floorAt, wallEdge } = arcadeOf(site);
     const { center, left, right, spring, arch } = openingAt(index, tier);
     const [start, end, top] = [center - bay / 2, center + bay / 2, topOf(tier)];
-    const outline = (points: Point[]) => `M${points.map(([x, y]) => path`${x} ${y}`).join("L")}Z`;
     const along = (from: number, to: number) =>
         Array.from({ length: 9 }, (_, i): Point => {
             const x = from + ((to - from) * i) / 8;
@@ -127,37 +197,30 @@ function drawBay(site: Site, index: number, tier: number) {
         });
     const cut = (x: number, side: number): Point[] =>
         tier === 0 && joints.slice(1, -1).some(joint => Math.abs(joint - x) < 1)
-            ? [
-                  ...notch.flatMap(([reach, from, to]): Point[] => [
-                      [x + side * reach, top + from],
-                      [x + side * reach, top + to],
-                  ]),
-                  [x, top + notch[notch.length - 1][2]],
-              ]
+            ? Array.from({ length: 13 }, (_, i): Point => {
+                  const y = top + (wallOf(tier).course * OPEN_COURSES * i) / 12;
+                  return [x + side * Math.min(bay / 4, wallEdge(y, tier)), y];
+              })
             : [[x, top]];
-    const open = arch.length > 2;
-    const hole = open ? outline([...arch, ...along(arch[0][0], arch.at(-1)![0]).toReversed()].toReversed()) : "";
+    const isOpen = arch.length > 0;
+    const hole = isOpen ? outline([...arch, ...along(arch[0][0], arch.at(-1)![0]).toReversed()].toReversed()) : "";
     wash(
         outline([...cut(start, 1).toReversed(), ...cut(end, -1), ...along(start, end).toReversed()]) + hole,
         "#c69561",
-        between(0.3, 0.46),
+        between(0.3, 0.4),
         "wash-fine",
     );
-    if (!open) return;
+    drawWall(site, index, tier);
+    if (!isOpen) return;
 
+    drawArch(site, index, tier);
     const [leftFoot, rightFoot] = [floorAt(left, tier + 1), floorAt(right, tier + 1)];
     const depth = 6 * u;
-    if (rightFoot > spring) {
-        line(right, rightFoot, right, spring, "main", 2, 0.4);
-        if (random() < 0.7) {
-            wash(outline([[right, spring], [end, spring], ...along(right, end).toReversed()]), "#b07a4c", 0.34);
-        }
-    }
-    curve(arch, "strong", 0.3);
+    if (rightFoot > spring) line(right, rightFoot, right, spring, "main", 2, 0.4);
     const near = arch.filter(([x]) => x < center + bay * 0.12);
     if (leftFoot > spring && near.length > 1) {
-        const inner = near.map(([x, y]): Point => [x + depth, y + depth * 0.4]);
         line(left, leftFoot, left, spring, "main", 2, 0.4);
+        const inner = near.map(([x, y]): Point => [x + depth, y + depth * 0.4]);
         curve([[left + depth, leftFoot], ...inner], "hair", 0.3);
         wash(
             outline([[left, leftFoot], ...near, ...inner.toReversed(), [left + depth, leftFoot]]),
@@ -165,16 +228,9 @@ function drawBay(site: Site, index: number, tier: number) {
             0.5,
             "wash-fine",
         );
-        for (let y = spring; y < leftFoot - 2; y += 5 * u) line(left, y + 2 * u, left + depth, y, "hair", 0, 0.2);
-    }
-    arch.forEach(([x, y], i) => {
-        if (i % 2) return;
-        const [dx, dy] = [(x - center) / (bay / 2), (y - spring) / (bay / 2)];
-        line(x, y, x + dx * 6 * u, y + dy * 6 * u, "hair", 0, 0.2);
-    });
-    for (let y = spring + 6 * u; y < Math.min(leftFoot, rightFoot) - 3; y += 9 * u) {
-        if (random() < 0.7) line(start, y, left, y, "hair", 0, 0.3);
-        if (random() < 0.7) line(right, y, end, y, "hair", 0, 0.3);
+        for (let y = spring + wallOf(tier).course; y < leftFoot - 2; y += wallOf(tier).course) {
+            line(left, y, left + depth, y - 2 * u, "hair", 0, 0.2);
+        }
     }
 }
 
@@ -198,8 +254,8 @@ function drawPart(site: Site, part: number) {
     for (let tier = tiers.length - 1; tier >= 0; tier--) {
         const { start, end } = buildTime(part, tier, site);
         group(`span${part}tier${tier}`, start, end, 8);
-        if (tier === 0 && part === 0) drawAbutment(site, left - 24 * u, left + 4 * u);
-        if (tier === 0 && part === 3) drawAbutment(site, right - 4 * u, right + 24 * u);
+        if (tier === 0 && part === 0) drawAbutment(site, left - 24 * u, left + ABUTMENT * u);
+        if (tier === 0 && part === 3) drawAbutment(site, right - ABUTMENT * u, right + 24 * u);
         for (let bay = 0; bay < bays; bay++) drawBay(site, part * bays + bay, tier);
         if (tier) drawWalkway(site, part, tier);
     }
@@ -218,17 +274,15 @@ function drawTracks(site: Site) {
 }
 
 function drawJoints(site: Site) {
-    const { banks, joints, deck, unit: u, people, line, fill, dot, group } = site;
-    const { notch, topOf } = arcadeOf(site);
+    const { banks, joints, deck, unit: u, people, random, line, fill, dot, group } = site;
+    const { bay, courseAt } = arcadeOf(site);
     const rail = deck - 11 * u * people;
     group("joints", 4, 4.3);
     for (const x of joints.slice(1, -1)) {
-        for (const [reach, from, to] of notch) {
-            const [left, right] = [x - reach, x + reach];
-            const [top, bottom] = [topOf(0) + from, topOf(0) + to];
-            fill(path`M${left} ${top}H${right}V${bottom}H${left}Z`, "#e2ccb1", 1);
-            line(left, bottom, right, bottom, "hair", 0, 0.3);
-            for (const side of [left, right]) line(side, top, side, bottom, "hair", 0, 0.2);
+        for (let row = OPEN_COURSES - 1; row >= 0; row--) {
+            const { stones, lines } = courseAt(Math.round((x - banks[0]) / bay), 0, row, -bay / 4, bay / 4);
+            for (const stone of stones) fill(outline(stone), CLOSING[Math.floor(random() * CLOSING.length)], 1);
+            for (const [from, to] of lines) line(...from, ...to, "hair", 0, 0.25);
         }
         fill(path`M${x - GAP * u} ${deck}h${2 * GAP * u}v${DECK * u}h${-2 * GAP * u}Z`, INK, 0.72);
         line(x - GAP * u, deck, x + GAP * u, deck, "strong", 3, 0.3);
