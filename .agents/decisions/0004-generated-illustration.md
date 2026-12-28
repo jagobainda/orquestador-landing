@@ -23,10 +23,14 @@ the stage. There is no animation library because one value drives everything and
 interrupted. An inline script sets `data-intro` on `<html>` to hide the drawing before the first paint, and removes it after
 3 seconds in case the module fails.
 
-The last stage takes 2.6 s of the entrance so that the train crosses slowly, in 2.3 s. Everything else in that stage has
-short ranges for the same reason: what lasts 0.1 before 4 lasts almost twice as many seconds after it. The parts finish at
-4, where the joints begin, the joints are closed before the train leaves, and the train arrives at 5. Leave no interval
-between 3 and 5 without a moving element, or the entrance seems to freeze; a test checks it.
+The last stage takes the last 2.6 s of the entrance, because the train crosses slowly during all of it. The parts finish at
+4 and the train leaves at once, while the joints close one after another in front of it: each one must be closed before the
+engine reaches it, and the first is only a tenth of the way in `mid` and `tall`. Waiting for the joints made the entrance
+seem to freeze. For the same reason every group draws until its very end, and the plan is drawn from bank to bank, so that
+its long lines are still growing when the names appear. Leave no interval without a moving element; a test checks it.
+
+The provider names have no gradient behind them: Chrome compiled its shader when the first name appeared and stopped the
+entrance for about 165 ms on a first visit. Avoid introducing a new kind of paint halfway through the entrance.
 
 Only the visible composition is downloaded. Lazy loading cannot ensure it, because browsers ignore it without JavaScript,
 so every layer has a `<source media>` and an empty fallback image, and the landscape is preloaded. The `media` of each

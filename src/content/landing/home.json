@@ -36,50 +36,50 @@
     ],
     "notes": {
         "wide": [
-            { "text": "one task", "x": 60, "y": 206, "start": 0.9 },
+            { "text": "one task", "x": 60, "y": 206, "start": 0.8 },
             { "text": "Orquestador", "x": 82, "y": 178, "start": 1.3 },
-            { "text": "one possible team", "x": 790, "y": 133, "start": 2.7 },
-            { "text": "Claude", "x": 310, "y": 157, "start": 2.2, "kind": "name" },
-            { "text": "Codex", "x": 630, "y": 157, "start": 2.3, "kind": "name" },
+            { "text": "one possible team", "x": 790, "y": 133, "start": 2.8 },
+            { "text": "Claude", "x": 310, "y": 157, "start": 2, "kind": "name" },
+            { "text": "Codex", "x": 630, "y": 157, "start": 2.2, "kind": "name" },
             { "text": "Antigravity", "x": 950, "y": 157, "start": 2.4, "kind": "name" },
-            { "text": "Kimi", "x": 1270, "y": 157, "start": 2.5, "kind": "name" },
+            { "text": "Kimi", "x": 1270, "y": 157, "start": 2.6, "kind": "name" },
             {
                 "text": "every part reviewed<br />by another model",
                 "x": 1458,
                 "y": 524,
-                "start": 4.22,
+                "start": 4.3,
                 "kind": "review"
             },
             { "text": "one tested<br />result", "x": 1500, "y": 206, "start": 4.92 }
         ],
         "mid": [
-            { "text": "one task", "x": 38, "y": 116, "start": 0.9 },
-            { "text": "one possible team", "x": 324, "y": 62, "start": 2.7 },
-            { "text": "Claude", "x": 150, "y": 81, "start": 2.2, "kind": "name" },
-            { "text": "Codex", "x": 266, "y": 81, "start": 2.3, "kind": "name" },
+            { "text": "one task", "x": 38, "y": 116, "start": 0.8 },
+            { "text": "one possible team", "x": 324, "y": 62, "start": 2.8 },
+            { "text": "Claude", "x": 150, "y": 81, "start": 2, "kind": "name" },
+            { "text": "Codex", "x": 266, "y": 81, "start": 2.2, "kind": "name" },
             { "text": "Antigravity", "x": 382, "y": 81, "start": 2.4, "kind": "name" },
-            { "text": "Kimi", "x": 498, "y": 81, "start": 2.5, "kind": "name" },
+            { "text": "Kimi", "x": 498, "y": 81, "start": 2.6, "kind": "name" },
             {
                 "text": "every part reviewed<br />by another model",
                 "x": 570,
                 "y": 424,
-                "start": 4.22,
+                "start": 4.3,
                 "kind": "review"
             },
             { "text": "one tested<br />result", "x": 598, "y": 116, "start": 4.92 }
         ],
         "tall": [
-            { "text": "task", "x": 34, "y": 126, "start": 0.9 },
-            { "text": "one possible team", "x": 250, "y": 75, "start": 2.7 },
-            { "text": "Claude", "x": 110, "y": 97, "start": 2.2, "kind": "name" },
-            { "text": "Codex", "x": 196, "y": 97, "start": 2.3, "kind": "name" },
+            { "text": "task", "x": 34, "y": 126, "start": 0.8 },
+            { "text": "one possible team", "x": 250, "y": 75, "start": 2.8 },
+            { "text": "Claude", "x": 110, "y": 97, "start": 2, "kind": "name" },
+            { "text": "Codex", "x": 196, "y": 97, "start": 2.2, "kind": "name" },
             { "text": "Antigravity", "x": 298, "y": 97, "start": 2.4, "kind": "name" },
-            { "text": "Kimi", "x": 394, "y": 97, "start": 2.5, "kind": "name" },
+            { "text": "Kimi", "x": 394, "y": 97, "start": 2.6, "kind": "name" },
             {
                 "text": "each part<br />reviewed by<br />another model",
                 "x": 78,
                 "y": 480,
-                "start": 4.22,
+                "start": 4.3,
                 "kind": "review"
             },
             { "text": "tested<br />result", "x": 432, "y": 352, "start": 4.92 }

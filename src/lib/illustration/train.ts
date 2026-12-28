@@ -39,7 +39,7 @@ export function drawTrain(site: Site) {
     const stroke = (from: Point, to: Point, tone: "strong" | "main" | "thin") =>
         line(...at(...from), ...at(...to), tone, 0, 0.15);
 
-    group("train", 4.02, 4.12);
+    group("train", 4, 4.04);
     const plume = STEAM.map(([back, up, radius]) => {
         const [x, y] = at(back, up);
         return path`<circle cx="${x}" cy="${y}" r="${radius * size}"/>`;

@@ -15,6 +15,8 @@ const STONE_TINTS: [color: string, opacity: number][] = [
     ["#8a7a66", 0.18],
 ];
 
+const farEnd = ({ d, length }: { d: string; length: number }) => parseFloat(d.slice(1)) + length;
+
 const theodolite = ({ table, unit, people, deck }: Site) => ({
     x: table + 58 * people * unit,
     y: deck - 23 * people * unit,
@@ -70,7 +72,7 @@ function drawPlan(site: Site) {
     const guide = (x1: number, y1: number, x2: number, y2: number, jitter = 0.4) =>
         line(x1, y1, x2, y2, "guide", 0, jitter);
 
-    group("plan", 1.1, 2);
+    group("plan", 1, 2);
     for (let x = sightX + 12 * u; x < width + bleed; x += 26) {
         guide(x, sightY, Math.min(x + 16, width + bleed), sightY, 0.2);
         guide(x + 20, sightY, x + 21.5, sightY, 0);
@@ -110,6 +112,7 @@ function drawPlan(site: Site) {
             }
         }
     }
+    site.groups.at(-1)!.strokes.sort((a, b) => farEnd(a) - farEnd(b));
 }
 
 function drawAbutment({ deck, unit: u, groundAt, line, fill, wash }: Site, from: number, to: number) {
@@ -276,9 +279,13 @@ function drawJoints(site: Site) {
     const { banks, joints, deck, unit: u, people, random, line, fill, dot, group } = site;
     const { bay, courseAt } = arcadeOf(site);
     const rail = deck - 11 * u * people;
-    group("joints", 4, 4.12);
+    const pin = deck + (DECK * u) / 2;
+    group("rail", 4, 4.3);
     line(banks[0] - 6, rail, banks[1] + 6, rail, "thin", 3, 0.4);
-    for (const x of joints.slice(1, -1)) {
+    for (let x = banks[0]; x <= banks[1]; x += 12 * u) line(x, deck, x, rail, "hair", 0.5, 0.2);
+    for (const x of banks) dot(x, pin, 2.4 * u, PAPER, 1, 0.8);
+    joints.slice(1, -1).forEach((x, i) => {
+        group(`joint${i}`, 4 + i * 0.1, 4.1 + i * 0.1);
         for (let row = OPEN_COURSES - 1; row >= 0; row--) {
             const { stones, lines } = courseAt(Math.round((x - banks[0]) / bay), 0, row, -bay / 4, bay / 4);
             for (const stone of stones) fill(outline(stone), CLOSING[Math.floor(random() * CLOSING.length)], 1);
@@ -287,9 +294,8 @@ function drawJoints(site: Site) {
         fill(path`M${x - GAP * u} ${deck}h${2 * GAP * u}v${DECK * u}h${-2 * GAP * u}Z`, INK, 0.72);
         line(x - GAP * u, deck, x + GAP * u, deck, "strong", 3, 0.3);
         line(x - GAP * u, deck + DECK * u, x + GAP * u, deck + DECK * u, "main", 3, 0.3);
-    }
-    for (let x = banks[0]; x <= banks[1]; x += 12 * u) line(x, deck, x, rail, "hair", 0.5, 0.2);
-    for (const x of joints) dot(x, deck + (DECK * u) / 2, 2.4 * u, PAPER, 1, 0.8);
+        dot(x, pin, 2.4 * u, PAPER, 1, 0.8);
+    });
 }
 
 function drawReview(site: Site) {
@@ -299,7 +305,7 @@ function drawReview(site: Site) {
     reviews.forEach((position, part) => {
         const x = banks[0] + position * bay;
         const bob = Math.min(topOf(1), groundAt(x)) - 34 * u;
-        group(`review${part}`, 4 + part * 0.04, 4.12 + part * 0.04);
+        group(`review${part}`, 4 + part * 0.08, 4.12 + part * 0.08);
         drawPerson(site, x - height * 0.32, deck, height, "reach", RUST);
         line(x, deck - height * 0.57, x, bob, "rust", 0, 0.15);
         fill(path`M${x - 5 * u} ${bob}h${10 * u}l${-5 * u} ${14 * u}Z`, RUST, 1);

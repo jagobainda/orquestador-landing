@@ -85,7 +85,7 @@ export const compositions = {
         reviews: [1.5, 6.5, 8.5, 14.5],
         leaders: [
             { from: [94, 181], to: [103, 210], start: 1.3 },
-            { from: [1398, 486], to: [1318, 386], start: 4.22 },
+            { from: [1398, 486], to: [1318, 386], start: 4.3 },
         ],
     },
     mid: {
@@ -139,7 +139,7 @@ export const compositions = {
         table: 40,
         train: { x: 594, cars: 1 },
         reviews: [0.5, 2.5, 5.5, 7.5],
-        leaders: [{ from: [562, 384], to: [533, 252], start: 4.22 }],
+        leaders: [{ from: [562, 384], to: [533, 252], start: 4.3 }],
     },
     tall: {
         media: "(orientation: portrait) and (width <= 600px)",
@@ -192,12 +192,12 @@ export const compositions = {
         train: { x: 448, cars: 0 },
         reviews: [0.5, 2.5, 5.5, 7.5],
         leaders: [
-            { from: [62, 396], to: [85, 234], start: 4.22 },
+            { from: [62, 396], to: [85, 234], start: 4.3 },
             { from: [446, 300], to: [455, 152], start: 4.92 },
         ],
     },
 } satisfies Record<string, Composition>;
 
-export const noteEnd = (start: number) => start + (start < 4 ? 0.15 : 0.08);
+export const noteEnd = (start: number) => start + (start < 4 ? 0.2 : 0.08);
 
 export type CompositionName = keyof typeof compositions;

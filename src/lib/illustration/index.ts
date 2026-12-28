@@ -24,7 +24,7 @@ interface Layer {
 
 const LINES_PER_BATCH = 104;
 const LANDSCAPE_LINES = ["ground", "rocks"];
-const TRAIN_CROSSING = { start: 4.12, end: 5 };
+const TRAIN_CROSSING = { start: 4, end: 5 };
 
 const clip = (value: number) => Number(value.toFixed(3));
 
@@ -48,10 +48,10 @@ function batchStrokes({ strokes, batches: minimum }: Group) {
 
 function renderStrokes(group: Group, unit: number) {
     const { count, batches } = batchStrokes(group);
-    const duration = (group.end - group.start) / 2;
+    const duration = (group.end - group.start) / (count > 1 ? 2 : 1);
     return batches
         .map(({ slot, stroke: { pass, d, length } }) => {
-            const start = group.start + (duration * slot) / count;
+            const start = group.start + (duration * slot) / Math.max(1, count - 1);
             const width = (pass.width * (unit < 1 ? 0.95 : 1)).toFixed(2);
             return `<path d="${d}" stroke="${pass.color}" stroke-width="${width}" opacity="${pass.opacity}" data-draw="${clip(start)} ${clip(start + duration)} ${Math.ceil(length)}"/>`;
         })
@@ -59,8 +59,7 @@ function renderStrokes(group: Group, unit: number) {
 }
 
 function renderGroup(group: Group, { unit, banks, train }: Site) {
-    const span = group.end - group.start;
-    const fade = `${clip(group.start + span * 0.3)} ${clip(group.start + span * 0.65)}`;
+    const fade = `${clip(group.start)} ${clip(group.end)}`;
     const fills = group.fills.length ? `<g data-fade="${fade}">${group.fills.join("")}</g>` : "";
     const travel =
         group.name === "train"
@@ -109,7 +108,7 @@ function washLayers(groups: Group[], { joints, unit: u, deck, height }: Site): L
         return {
             name,
             box: { x, y, width: Math.round(joints[part + 1] + 48 * u) - x, height: height - y },
-            start: clip(start + (end - start) * 0.45),
+            start: clip(start + (end - start) * 0.32),
             end: clip(end),
             markup: tiers.flatMap(({ washes }) => washes).join(""),
         };

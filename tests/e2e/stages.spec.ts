@@ -34,7 +34,7 @@ test("the entrance draws the bridge and leaves no stage chosen", async ({ page }
     await expect(drawing(page)).toHaveAttribute("aria-label", index.illustration);
 });
 
-test("something moves at every moment from the building of the parts to the end", async ({ page }) => {
+test("something moves at every moment of the entrance", async ({ page }) => {
     await openAtRest(page, "/");
     const pauses = await page.locator("[data-scene]").evaluateAll(scenes =>
         scenes.map(scene => {
@@ -44,7 +44,7 @@ test("something moves at every moment from the building of the parts to the end"
                 .map(({ dataset }) => (dataset.draw ?? dataset.fade ?? dataset.travel!).split(" ").map(Number))
                 .sort(([a], [b]) => a - b);
             const empty: string[] = [];
-            let reached = 3;
+            let reached = 0;
             for (const [start, end] of [...ranges, [5, 5]]) {
                 if (start > reached) empty.push(`${reached}-${start}`);
                 reached = Math.max(reached, end);
